@@ -4,6 +4,5 @@ with pkgs;
 [
   docker
   lazydocker
-  hadolint
   skopeo
 ]
