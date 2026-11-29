@@ -247,6 +247,8 @@
             atuin = atuin-nix.packages.${system}.default;
             # Vikunja's agent CLI; keep the version in step with the Vikunja server.
             veans = final.callPackage ./pkgs/veans.nix { };
+            # Copy-on-write Git worktrees for coding agents.
+            git-twig = final.callPackage ./pkgs/git-twig.nix { };
             # redis 8.10.3 dropped the hardcoded CLT SDK path from its module
             # Makefiles, so nixpkgs' darwin postPatch --replace-fail aborts.
             # Drop once nixpkgs-unstable fixes the redis derivation.
