@@ -453,6 +453,22 @@
         "type": "github"
       }
     },
+    "homebrew-llmkube": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795022961,
+        "narHash": "sha256-md5RiODQG4XYqDV3V+UPcxXbtQAhG1IMz1iJZ5/Ruyc=",
+        "owner": "defilantech",
+        "repo": "homebrew-tap",
+        "rev": "c877cdd5a6b16d9845680e30af1f2286fade08bc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "defilantech",
+        "repo": "homebrew-tap",
+        "type": "github"
+      }
+    },
     "homebrew-omlx": {
       "flake": false,
       "locked": {
@@ -811,6 +827,7 @@
         "home-manager": "home-manager",
         "homebrew-freespin": "homebrew-freespin",
         "homebrew-katamaran": "homebrew-katamaran",
+        "homebrew-llmkube": "homebrew-llmkube",
         "homebrew-omlx": "homebrew-omlx",
         "krewfile": "krewfile",
         "mailerlite-cli": "mailerlite-cli",

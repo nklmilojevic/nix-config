@@ -23,12 +23,16 @@
 
     taps = builtins.attrNames config.nix-homebrew.taps;
 
-    brews = lib.optionals isRemote [
+    brews = [
+      "defilantech/tap/llmkube"
+    ]
+    ++ lib.optionals isRemote [
       {
         name = "jundot/omlx/omlx";
         args = [ "with-custom-kernel" ];
         restart_service = "changed";
       }
+      "llama.cpp"
     ];
 
     casks = [
@@ -76,6 +80,9 @@
       "whatsapp"
       "zed"
       "zoom"
+    ]
+    ++ lib.optionals isRemote [
+      "defilantech/tap/llmkube-metal-agent"
     ];
 
     masApps = {

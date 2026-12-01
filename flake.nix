@@ -56,6 +56,11 @@
       flake = false;
     };
 
+    homebrew-llmkube = {
+      url = "github:defilantech/homebrew-tap";
+      flake = false;
+    };
+
     krewfile = {
       url = "github:brumhard/krewfile";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -356,6 +361,7 @@
                       taps = {
                         "nklmilojevic/homebrew-freespin" = inputs.homebrew-freespin;
                         "nklmilojevic/homebrew-katamaran" = inputs.homebrew-katamaran;
+                        "defilantech/homebrew-tap" = inputs.homebrew-llmkube;
                       }
                       // lib.optionalAttrs isRemote {
                         "jundot/homebrew-omlx" = inputs.homebrew-omlx;
