@@ -548,11 +548,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795446036,
-        "narHash": "sha256-pdBimwp+Akyxbn0mSiaJxqPlXrHbfez3t6X2cSShehA=",
+        "lastModified": 1796131935,
+        "narHash": "sha256-wIfZS1Sd7fxDBR40NFog7pvyUXoiFt+09JxpXd1FbIE=",
         "owner": "nklmilojevic",
         "repo": "metla",
-        "rev": "f46cc01b2d5ce8294539d3408768f765824f767b",
+        "rev": "59fc826e54e3af8f512a7e1407f828856ae9de54",
         "type": "github"
       },
       "original": {
