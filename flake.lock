@@ -456,11 +456,11 @@
     "homebrew-omlx": {
       "flake": false,
       "locked": {
-        "lastModified": 1796116324,
-        "narHash": "sha256-Cv68yMOUfqcf2wNbFUEpj+oZKBKwM6MY3KtPM7sCvJg=",
+        "lastModified": 1796117032,
+        "narHash": "sha256-dCoExY9JWGKzHETsSpGU799CHThxjoHAbR9GXox1ifU=",
         "owner": "jundot",
         "repo": "omlx",
-        "rev": "9ca5fa7c892cf8d55f407105cbe2ddab030ffbfc",
+        "rev": "46ffb230cb289d8284c5754d315e623e87d71138",
         "type": "github"
       },
       "original": {
