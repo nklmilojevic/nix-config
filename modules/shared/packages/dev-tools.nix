@@ -50,6 +50,7 @@ with pkgs;
 
   # Misc utilities
   android-tools
+  leaf
   mc
   superfile
   pv
