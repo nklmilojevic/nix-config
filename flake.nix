@@ -256,6 +256,8 @@
             git-twig = final.callPackage ./pkgs/git-twig.nix { };
             # Terminal reader for PDFs, Markdown, diffs, PRs and agent plans.
             leaf = final.callPackage ./pkgs/leaf.nix { };
+            # Slim iOS simulators by disabling unneeded background daemons.
+            simslim = final.callPackage ./pkgs/simslim.nix { };
             # redis 8.10.3 dropped the hardcoded CLT SDK path from its module
             # Makefiles, so nixpkgs' darwin postPatch --replace-fail aborts.
             # Drop once nixpkgs-unstable fixes the redis derivation.
