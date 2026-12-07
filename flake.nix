@@ -258,6 +258,8 @@
             leaf = final.callPackage ./pkgs/leaf.nix { };
             # Slim iOS simulators by disabling unneeded background daemons.
             simslim = final.callPackage ./pkgs/simslim.nix { };
+            # Headless iOS simulator control, streaming, and input injection.
+            baguette = final.callPackage ./pkgs/baguette.nix { };
             # redis 8.10.3 dropped the hardcoded CLT SDK path from its module
             # Makefiles, so nixpkgs' darwin postPatch --replace-fail aborts.
             # Drop once nixpkgs-unstable fixes the redis derivation.

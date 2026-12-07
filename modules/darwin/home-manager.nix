@@ -21,7 +21,7 @@ in
       {
         imports = [ ../shared/home-manager.nix ] ++ myLib.mkProgramImports ./programs;
 
-        home.packages = pkgs.callPackage ./packages.nix { inherit hostName; };
+        home.packages = pkgs.callPackage ./packages.nix { };
 
         # Expose Little Snitch's CLI for headless/SSH management (`sudo littlesnitch`).
         home.file.".local/bin/littlesnitch".source =
