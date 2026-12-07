@@ -39,6 +39,7 @@ with pkgs;
   openssl
   tree
   watch
+  asciinema
   moreutils
   sd
   gettext
