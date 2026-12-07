@@ -5,14 +5,10 @@
 
   programs.metla = {
     enable = true;
-    schedule = {
-      enable = true;
-      interval = 3600;
-    };
+    schedule.enable = true;
     settings.sweep = {
-      low_disk_gb = 40;
-      artifact_age = "24h";
-      pressure_artifact_age = "1h";
+      low_disk_gb = 60;
+      target_free_gb = 100;
     };
   };
 }
