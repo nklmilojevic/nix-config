@@ -1,13 +1,6 @@
-# Fish shell and shell ecosystem
+# Shell ecosystem tools not installed by a dedicated programs.* module
 { pkgs }:
 with pkgs;
 [
-  fish
-  fishPlugins.puffer
-  fishPlugins.done
-  fishPlugins.git-abbr
   nix-your-shell
-  direnv
-  atuin
-  zoxide
 ]

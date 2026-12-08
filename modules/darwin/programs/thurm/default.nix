@@ -51,7 +51,13 @@
       # The relay's registration code is a secret: it stays in ~/.config/thurm/settings.toml.
       push.relay = "https://thurm-push.milojevic.dev";
 
-      terminal.copy_on_select = true;
+      terminal = {
+        copy_on_select = true;
+      }
+      // lib.optionalAttrs isRemote {
+        # Forward Codex clipboard copies over OSC 52 until upstream Codex recognizes THURM_PANE_ID.
+        env.HERDR_ENV = "1";
+      };
 
       quick_terminal = {
         hotkey = "ctrl+comma";
@@ -75,6 +81,7 @@
 
   # thurm-nvim (Neovim with a Thurm pane per window) ships in the app and updates with it:
   # link it next to `thurm` rather than install a copy.
-  home.file.".local/bin/thurm-nvim".source =
-    config.lib.file.mkOutOfStoreSymlink "/Applications/Thurm.app/Contents/Helpers/thurm-nvim";
+  home.file.".local/bin/thurm-nvim" = lib.mkIf (!isRemote) {
+    source = config.lib.file.mkOutOfStoreSymlink "/Applications/Thurm.app/Contents/Helpers/thurm-nvim";
+  };
 }

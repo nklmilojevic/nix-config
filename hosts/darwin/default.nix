@@ -8,7 +8,6 @@ in
     ../../modules/shared
   ];
 
-  nixpkgs.config.allowUnfree = true;
   # Determinate Nix owns the daemon and /etc/nix/nix.conf; these land in
   # /etc/nix/nix.custom.conf. Flakes are enabled by default.
   determinateNix = {

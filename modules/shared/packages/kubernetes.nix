@@ -7,7 +7,6 @@ with pkgs;
   helmfile
   kustomize
   kubeconform
-  k9s
   sofka
   # CLIs required by sofka plugins (github.com/nklmilojevic/sofka-plugins)
   cmctl

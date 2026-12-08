@@ -3,7 +3,6 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
     flake-utils = {
       url = "github:numtide/flake-utils";
       inputs.systems.follows = "systems";
@@ -194,50 +193,17 @@
       omp,
       pi,
       varlock,
-      nixpkgs-stable,
       determinate,
       ...
     }@inputs:
     let
       overlays = [
         (
-          final: prev:
+          final: _prev:
           let
             system = final.stdenv.hostPlatform.system;
-            stable = import nixpkgs-stable { inherit system; };
           in
           {
-            # nixpkgs lags behind bun releases; bump to the official prebuilt
-            # binary. Drop this once nixpkgs-unstable reaches the same version.
-            bun = prev.bun.overrideAttrs (
-              let
-                version = "1.4.0";
-                sources = {
-                  aarch64-darwin = {
-                    url = "https://github.com/oven-sh/bun/releases/download/bun-v${version}/bun-darwin-aarch64.zip";
-                    hash = "sha256-xmnpf2Fk4cluBwF0jbmN+ndJKQjL2DlMdVcTSnNd44E=";
-                  };
-                  aarch64-linux = {
-                    url = "https://github.com/oven-sh/bun/releases/download/bun-v${version}/bun-linux-aarch64.zip";
-                    hash = "sha256-SxozLuhhmD65O8/m93D/+U4+MbLDiL2uo8jtNeWO7Q4=";
-                  };
-                  x86_64-linux = {
-                    url = "https://github.com/oven-sh/bun/releases/download/bun-v${version}/bun-linux-x64-baseline.zip";
-                    hash = "sha256-GE+0WV8NQBohfPfHjBvEMLqDMU2reouUgFurv3+nCX8=";
-                  };
-                };
-              in
-              {
-                inherit version;
-                src = final.fetchurl sources.${system};
-              }
-            );
-            # tmux 3.7 configure aborts on darwin unless jemalloc is explicitly
-            # chosen; pinned nixpkgs passes neither flag. Drop once nixpkgs
-            # handles it upstream.
-            tmux = prev.tmux.overrideAttrs (old: {
-              configureFlags = (old.configureFlags or [ ]) ++ [ "--disable-jemalloc" ];
-            });
             claude-code = claude-code-overlay.packages.${system}.default;
             talosctl = talosctl.packages.${system}.talosctl;
             sofka = sofka.packages.${system}.sofka;
@@ -260,15 +226,6 @@
             simslim = final.callPackage ./pkgs/simslim.nix { };
             # Headless iOS simulator control, streaming, and input injection.
             baguette = final.callPackage ./pkgs/baguette.nix { };
-            # redis 8.10.3 dropped the hardcoded CLT SDK path from its module
-            # Makefiles, so nixpkgs' darwin postPatch --replace-fail aborts.
-            # Drop once nixpkgs-unstable fixes the redis derivation.
-            inherit (stable)
-              direnv
-              pwgen
-              rclone
-              redis
-              ;
           }
         )
       ];
@@ -290,10 +247,12 @@
         };
       in
       {
-        # Derivations this repo patches or pins itself, exposed so CI can build
-        # and push them to Cachix and so other machines can build them directly.
+        # Local packages defined in ./pkgs, exposed so machines can build them directly.
         packages = {
-          inherit (pkgs) bun k9s tmux;
+          inherit (pkgs) git-twig leaf veans;
+        }
+        // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          inherit (pkgs) baguette simslim;
         };
 
         formatter = pkgs.nixfmt-tree;
@@ -403,7 +362,10 @@
               modules = [
                 ./hosts/linux
               ];
-              extraSpecialArgs = { inherit inputs; };
+              extraSpecialArgs = {
+                inherit inputs;
+                user = "nkl";
+              };
             };
         in
         {

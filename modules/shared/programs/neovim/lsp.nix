@@ -39,10 +39,6 @@
       enable = true;
       package = null;
     };
-    pyright = {
-      enable = true;
-      package = null;
-    };
     svelte = {
       enable = true;
       package = null;
@@ -52,6 +48,10 @@
       package = null;
     };
     terraformls = {
+      enable = true;
+      package = null;
+    };
+    ty = {
       enable = true;
       package = null;
     };

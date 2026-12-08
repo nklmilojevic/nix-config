@@ -28,8 +28,6 @@
   # Common nixpkgs config
   nixpkgsConfig = {
     allowUnfree = true;
-    allowBroken = true;
     allowInsecure = false;
-    allowUnsupportedSystem = true;
   };
 }

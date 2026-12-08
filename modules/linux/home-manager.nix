@@ -1,14 +1,11 @@
-{ pkgs, ... }:
-let
-  user =
-    let
-      envUser = builtins.getEnv "USER";
-    in
-    if envUser != "" then envUser else "nkl";
-in
+{
+  pkgs,
+  user ? "nkl",
+  ...
+}:
 {
   home = {
-    username = "${user}";
+    username = user;
     homeDirectory = "/home/${user}";
     packages = pkgs.callPackage ./packages.nix { };
   };

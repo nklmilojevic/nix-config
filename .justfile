@@ -1,15 +1,15 @@
 #!/usr/bin/env -S just --justfile
 
-set unstable := true
-set quiet := true
+set unstable
+set quiet
 set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
 hostname := `scutil --get ComputerName 2>/dev/null || uname -n`
 
-[group: 'Bootstrap']
+[group('Bootstrap')]
 mod bootstrap '.just/bootstrap.just'
-[group: 'Secrets']
+[group('Secrets')]
 mod secrets '.just/secrets.just'
 
 [private]
@@ -17,7 +17,7 @@ default:
     @just --list
 
 # Build the configuration for the current system
-[group: 'Nix']
+[group('Nix')]
 [script]
 build:
     if [ "$(uname -s)" = "Darwin" ]; then
@@ -25,11 +25,15 @@ build:
         nix build ".#darwinConfigurations.{{ hostname }}.system"
     else
         echo "Building Nix Home Manager configuration for Linux..."
-        nix build ".#homeConfigurations.linux.activationPackage"
+        case "$(uname -m)" in
+            aarch64 | arm64) target="linux-aarch64" ;;
+            *) target="linux" ;;
+        esac
+        nix build ".#homeConfigurations.${target}.activationPackage"
     fi
 
 # Apply the new configuration
-[group: 'Nix']
+[group('Nix')]
 [script]
 switch:
     if [ "$(uname -s)" = "Darwin" ]; then
@@ -41,35 +45,35 @@ switch:
     fi
 
 # Build and apply the new configuration
-[group: 'Nix']
+[group('Nix')]
 universal-build: build switch
 
 # Refresh the Nix-Darwin configuration in one step
-[group: 'Nix']
+[group('Nix')]
 darwin-refresh:
     echo "Refreshing Nix-Darwin configuration..."
     sudo darwin-rebuild switch --flake . --show-trace
 
 # Update the flake.lock file
-[group: 'Nix']
+[group('Nix')]
 update:
     echo "Updating flake.lock..."
     nix flake update
 
 # Show the current Nix-Darwin and Home Manager status
-[group: 'Nix']
+[group('Nix')]
 status:
     echo "Showing current Nix-Darwin and Home Manager status..."
     darwin-rebuild dry-run
 
 # Open the configuration for editing
-[group: 'Nix']
+[group('Nix')]
 edit:
     echo "Opening configuration files for editing..."
     $EDITOR flake.nix
 
 # Clean build artifacts
-[group: 'Nix']
+[group('Nix')]
 clean:
     echo "Cleaning build artifacts..."
     rm -rf result

@@ -160,7 +160,6 @@ in
 
     extraPackages = with pkgs; [
       ansible-language-server
-      basedpyright
       bash-language-server
       docker-compose-language-service
       dockerfile-language-server
@@ -168,7 +167,6 @@ in
       fish
       gofumpt
       golangci-lint
-      golangci-lint-langserver
       gopls
       gotools
       helm-ls
@@ -178,25 +176,13 @@ in
       markdown-toc
       markdownlint-cli2
       nil
-      nixd
       nixfmt
       oxfmt
-      pgformatter
       php84Packages.php-cs-fixer
       php84Packages.php-codesniffer
-      phpactor
       prettier
-      # python-lsp-ruff 2.3.1's test suite assumes pre-0.16 ruff behavior (default
-      # rule selection, code-action output); 6+ tests fail against nixpkgs' ruff
-      # 0.16.1. Test-only issue — the plugin shells out to the ruff binary at
-      # runtime. Drop the override once nixpkgs/upstream fix the tests.
-      (python314Packages.python-lsp-ruff.overridePythonAttrs (_: {
-        doCheck = false;
-      }))
-      python314Packages.python-lsp-server
       python314Packages.ruff
       ripgrep
-      rust-analyzer
       shellcheck
       shfmt
       sleek
@@ -206,8 +192,8 @@ in
       tailwindcss-language-server
       taplo
       terraform-ls
+      ty
       typescript
-      typescript-language-server
       vscode-langservers-extracted
       vtsls
       # vue-language-server  # disabled: nixpkgs builds it with insecure pnpm 10.34.0
@@ -227,10 +213,10 @@ in
       severity_sort = true;
       signs.text.__raw = ''
         {
-          [vim.diagnostic.severity.ERROR] = " ",
-          [vim.diagnostic.severity.WARN] = " ",
-          [vim.diagnostic.severity.HINT] = " ",
-          [vim.diagnostic.severity.INFO] = " ",
+          [vim.diagnostic.severity.ERROR] = " ",
+          [vim.diagnostic.severity.WARN] = " ",
+          [vim.diagnostic.severity.HINT] = " ",
+          [vim.diagnostic.severity.INFO] = " ",
         }
       '';
     };
@@ -482,16 +468,16 @@ in
         signs = {
           add.text = "▎";
           change.text = "▎";
-          delete.text = "";
-          topdelete.text = "";
+          delete.text = "";
+          topdelete.text = "";
           changedelete.text = "▎";
           untracked.text = "▎";
         };
         signs_staged = {
           add.text = "▎";
           change.text = "▎";
-          delete.text = "";
-          topdelete.text = "";
+          delete.text = "";
+          topdelete.text = "";
           changedelete.text = "▎";
         };
         on_attach.__raw = ''
@@ -550,8 +536,8 @@ in
           right_mouse_command.__raw = "function(n) Snacks.bufdelete(n) end";
           diagnostics_indicator.__raw = ''
             function(_, _, diag)
-              local ret = (diag.error and " " .. diag.error .. " " or "")
-                .. (diag.warning and " " .. diag.warning or "")
+              local ret = (diag.error and " " .. diag.error .. " " or "")
+                .. (diag.warning and " " .. diag.warning or "")
               return vim.trim(ret)
             end
           '';
@@ -577,43 +563,43 @@ in
             '';
             keys = [
               {
-                icon = " ";
+                icon = " ";
                 key = "f";
                 desc = "Find File";
                 action.__raw = "function() Snacks.picker.files({ cwd = UserNixvim.project_root() }) end";
               }
               {
-                icon = " ";
+                icon = " ";
                 key = "n";
                 desc = "New File";
                 action = ":ene | startinsert";
               }
               {
-                icon = " ";
+                icon = " ";
                 key = "g";
                 desc = "Find Text";
                 action.__raw = "function() Snacks.picker.grep({ cwd = UserNixvim.project_root() }) end";
               }
               {
-                icon = " ";
+                icon = " ";
                 key = "r";
                 desc = "Recent Files";
                 action.__raw = "function() Snacks.picker.recent() end";
               }
               {
-                icon = " ";
+                icon = " ";
                 key = "c";
                 desc = "Config";
                 action.__raw = ''function() Snacks.picker.files({ cwd = vim.fn.stdpath("config") }) end'';
               }
               {
-                icon = " ";
+                icon = " ";
                 key = "p";
                 desc = "Projects";
                 action.__raw = "function() Snacks.picker.projects() end";
               }
               {
-                icon = " ";
+                icon = " ";
                 key = "q";
                 desc = "Quit";
                 action = ":qa";
@@ -767,23 +753,23 @@ in
             hl = "MiniIconsYellow";
           };
           ".go-version" = {
-            glyph = "";
+            glyph = "";
             hl = "MiniIconsBlue";
           };
           ".node-version" = {
-            glyph = "";
+            glyph = "";
             hl = "MiniIconsGreen";
           };
           ".prettierrc" = {
-            glyph = "";
+            glyph = "";
             hl = "MiniIconsPurple";
           };
           ".yarnrc.yml" = {
-            glyph = "";
+            glyph = "";
             hl = "MiniIconsBlue";
           };
           "devcontainer.json" = {
-            glyph = "";
+            glyph = "";
             hl = "MiniIconsAzure";
           };
           "eslint.config.js" = {
@@ -791,25 +777,25 @@ in
             hl = "MiniIconsYellow";
           };
           "package.json" = {
-            glyph = "";
+            glyph = "";
             hl = "MiniIconsGreen";
           };
           "tsconfig.json" = {
-            glyph = "";
+            glyph = "";
             hl = "MiniIconsAzure";
           };
           "tsconfig.build.json" = {
-            glyph = "";
+            glyph = "";
             hl = "MiniIconsAzure";
           };
           "yarn.lock" = {
-            glyph = "";
+            glyph = "";
             hl = "MiniIconsBlue";
           };
         };
         filetype = {
           dotenv = {
-            glyph = "";
+            glyph = "";
             hl = "MiniIconsYellow";
           };
           gotmpl = {
@@ -909,10 +895,10 @@ in
               {
                 "diagnostics",
                 symbols = {
-                  error = " ",
-                  warn = " ",
-                  info = " ",
-                  hint = " ",
+                  error = " ",
+                  warn = " ",
+                  info = " ",
+                  hint = " ",
                 },
               },
               { "filetype", icon_only = true, separator = "", padding = { left = 1, right = 0 } },
@@ -950,7 +936,7 @@ in
                     or {}
                   if #clients > 0 then
                     local status = require("copilot.status").data.status
-                    return " "
+                    return " "
                       .. ((status == "InProgress" and "pending") or (status == "Warning" and "error") or "ok")
                   end
                 end,
@@ -958,9 +944,9 @@ in
               {
                 "diff",
                 symbols = {
-                  added = " ",
-                  modified = " ",
-                  removed = " ",
+                  added = " ",
+                  modified = " ",
+                  removed = " ",
                 },
               },
             },
@@ -969,7 +955,7 @@ in
               { "location", padding = { left = 0, right = 1 } },
             },
             lualine_z = {
-              function() return " " .. os.date("%R") end,
+              function() return " " .. os.date("%R") end,
             },
           }
         '';

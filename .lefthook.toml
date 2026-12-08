@@ -31,7 +31,6 @@ glob = [
   "*.scss",
   "*.html",
 ]
-exclude = ['^\.github/']
 run = "oxfmt {staged_files}"
 stage_fixed = true
 
@@ -46,12 +45,3 @@ stage_fixed = true
 glob = ["*.just", ".justfile", "justfile"]
 run = 'for f in {staged_files}; do just --fmt --unstable --justfile "$f"; done'
 stage_fixed = true
-
-[pre-commit.commands.zizmor]
-glob = [
-  ".github/workflows/*.yml",
-  ".github/workflows/*.yaml",
-  ".github/actions/**/action.yml",
-  ".github/actions/**/action.yaml",
-]
-run = "zizmor --offline {staged_files}"

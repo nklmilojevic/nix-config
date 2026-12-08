@@ -24,7 +24,10 @@ default:
 ssh-config:
     echo "Generating SSH config..."
     mkdir -p "$(dirname "{{ ssh_config_file }}")"
+    chmod 700 "$(dirname "{{ ssh_config_file }}")"
+    umask 077
     op read "{{ ssh_item }}" > "{{ ssh_config_file }}"
+    chmod 600 "{{ ssh_config_file }}"
     echo "SSH config generated in {{ ssh_config_file }}"
 
 # Generate the Atuin sync key from 1Password
@@ -33,7 +36,10 @@ ssh-config:
 atuin-key:
     echo "Generating Atuin key..."
     mkdir -p "$(dirname "{{ atuin_key_file }}")"
+    chmod 700 "$(dirname "{{ atuin_key_file }}")"
+    umask 077
     op read "{{ atuin_item }}" > "{{ atuin_key_file }}"
+    chmod 600 "{{ atuin_key_file }}"
     echo "Atuin key generated in {{ atuin_key_file }}"
 
 # Generate the Age encryption key from 1Password
@@ -42,7 +48,10 @@ atuin-key:
 age-key:
     echo "Generating Age key..."
     mkdir -p "$(dirname "{{ age_key_file }}")"
+    chmod 700 "$(dirname "{{ age_key_file }}")"
+    umask 077
     op read "{{ age_item }}" > "{{ age_key_file }}"
+    chmod 600 "{{ age_key_file }}"
     echo "Age key generated in {{ age_key_file }}"
 
 # Install private fonts from 1Password (macOS only)

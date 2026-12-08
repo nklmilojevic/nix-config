@@ -101,19 +101,23 @@ After that, use `just darwin-refresh` for every later change.
 
 - **`just bootstrap setup-nix`**: Install the Nix package manager (Determinate Nix).
 - **`just bootstrap setup-darwin`**: First nix-darwin activation on a fresh Mac.
+- **`just bootstrap setup-remote`**: One-time post-activation setup on a remote Mac (Tailscale, keychain, SSH include, Katamaran, enklava).
+- **`just bootstrap setup-remote-mac`**: Run `setup-darwin` followed by `setup-remote`.
+- **`just bootstrap link-remote`**: Install and check Thurm on a remote host from `daedalus`.
 
 ### Secrets
 
-- **`just secrets ssh-config`**: Generate SSH configuration.
-- **`just secrets atuin-key`**: Generate Atuin sync key.
-- **`just secrets age-key`**: Generate Age encryption key.
+- **`just secrets ssh-config`**: Generate SSH configuration (`0600`).
+- **`just secrets atuin-key`**: Generate Atuin sync key (`0600`).
+- **`just secrets age-key`**: Generate Age encryption key (`0600`).
 - **`just secrets install-fonts`**: Install private fonts from 1Password (macOS only).
+- **`just secrets op-service-token`**: Save the 1Password Service Account token for `sefko` on a remote Mac (`0600`).
 
 ---
 
 ## Secret Management
 
-Secrets are securely managed through 1Password CLI and are automatically fetched during setup.
+Secrets are fetched from 1Password CLI on demand via the `just secrets` recipes above.
 
 ---
 
@@ -134,7 +138,7 @@ Secrets are securely managed through 1Password CLI and are automatically fetched
 
 ## Usage
 
-1. Make changes to your configuration in `flake.nix`.
+1. Make changes to your configuration in `hosts/`, `modules/`, or `flake.nix`.
 2. Build and switch to the new configuration:
 
    ```sh
@@ -143,11 +147,14 @@ Secrets are securely managed through 1Password CLI and are automatically fetched
 
 ### Post-Installation
 
-After switching configurations, the system will automatically:
+After the first switch on a new machine, run the `just secrets` recipes you need:
 
-1. Verify 1Password CLI authentication.
-2. Generate all necessary secret files.
-3. Install private fonts (macOS only).
+```sh
+just secrets ssh-config
+just secrets atuin-key
+just secrets age-key
+just secrets install-fonts # macOS only
+```
 
 ---
 

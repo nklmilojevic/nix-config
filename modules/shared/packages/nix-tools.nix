@@ -4,9 +4,8 @@ with pkgs;
 [
   nil
   nixd
+  nixfmt
   statix
   deadnix
-  alejandra
-  nixpkgs-fmt
   devenv
 ]

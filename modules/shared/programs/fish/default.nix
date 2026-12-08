@@ -1,11 +1,5 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
-  catppuccin = {
-    fish = {
-      enable = true;
-    };
-  };
-
   programs.fish = {
     enable = true;
     interactiveShellInit = ''
@@ -29,19 +23,8 @@
       set -gx GOOGLE_CLOUD_PROJECT mailerlite-claude-code
       set -gx GOOGLE_VERTEX_LOCATION global
 
-      set -U __done_allow_nongraphical 1
-      set -U --append __done_exclude '^htop'
-      set -U --append __done_exclude '^btop'
-      set -U --append __done_exclude '^vim'
-      set -U --append __done_exclude '^nvim'
-      set -U --append __done_exclude '^s'
-      set -U --append __done_exclude '^sofka'
-      set -U --append __done_exclude '^claude'
-      set -U --append __done_exclude '^ccc'
-      set -U --append __done_exclude '^pi'
-      set -U --append __done_exclude '^codex'
-
-
+      set -g __done_allow_nongraphical 1
+      set -g __done_exclude '^htop' '^btop' '^vim' '^nvim' '^s' '^sofka' '^claude' '^ccc' '^pi' '^codex'
 
       nix-your-shell fish | source
       atuin init fish --disable-up-arrow --bind-ai-resume | source
@@ -57,21 +40,22 @@
         src = pkgs.fishPlugins.done.src;
       }
       {
+        name = "git-abbr";
+        src = pkgs.fishPlugins.git-abbr.src;
+      }
+      {
+        name = "fzf-fish";
+        src = pkgs.fishPlugins.fzf-fish.src;
+      }
+    ]
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+      {
         name = "fisher-plugin-macos";
         src = pkgs.fetchFromGitHub {
           owner = "edheltzel";
           repo = "fisher-plugin-macos";
           rev = "5b4c5815040eca670c4f552b575a60d3f05af2ea";
           sha256 = "sha256-TiAo6YzN4aRaMlZEvXlIR9xhYkEiGMSdKYnomEnfGCk=";
-        };
-      }
-      {
-        name = "fzf-fish";
-        src = pkgs.fetchFromGitHub {
-          owner = "PatrickF1";
-          repo = "fzf.fish";
-          rev = "8920367cf85eee5218cc25a11e209d46e2591e7a";
-          sha256 = "sha256-T8KYLA/r/gOKvAivKRoeqIwE2pINlxFQtZJHpOy9GMM=";
         };
       }
     ];
@@ -103,7 +87,6 @@
         body = "ps aux | rg $process | rg -v rg";
       };
       y = {
-        argumentNames = [ "argv" ];
         description = "opens yazi file manager and changes directory on exit";
         body = ''
           set tmp (mktemp -t "yazi-cwd.XXXXXX")

@@ -21,7 +21,7 @@ set -g __prompt_dir_truncation 8
 set -g __prompt_cmd_duration_min 2000
 
 # The kubernetes segment only appears while the command line matches this.
-set -g __prompt_kube_input_regex '^(k|kubectl|helm|k9s|kustomize|stern|flux|s|sofka)\b'
+set -g __prompt_kube_input_regex '^(k|kubectl|helm|kustomize|stern|flux|s|sofka)\b'
 
 # Prints text in a color. Flags before the color are passed to set_color.
 function __prompt_seg

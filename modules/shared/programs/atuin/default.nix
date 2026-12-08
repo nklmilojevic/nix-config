@@ -3,12 +3,6 @@ let
   socketDir = "${config.xdg.dataHome}/atuin";
 in
 {
-  catppuccin = {
-    fish = {
-      enable = true;
-    };
-  };
-
   # `atuin daemon start` does not create the parent directory of a custom
   # `socket_path` (fresh installs store data under `~/.atuin`), causing the
   # daemon to exit 1 and every fish preexec hook to stall ~2s.
