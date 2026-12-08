@@ -17,6 +17,7 @@ in
       "--disable-up-arrow"
     ];
     settings = {
+      bind_ai_resume = false;
       dialect = "uk";
       inline_height = "40";
       show_help = "false";

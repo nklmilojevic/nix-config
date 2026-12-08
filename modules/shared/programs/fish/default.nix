@@ -27,7 +27,7 @@
       set -g __done_exclude '^htop' '^btop' '^vim' '^nvim' '^s' '^sofka' '^claude' '^ccc' '^pi' '^codex'
 
       nix-your-shell fish | source
-      atuin init fish --disable-up-arrow --bind-ai-resume | source
+      atuin init fish --disable-up-arrow | source
     '';
 
     plugins = [

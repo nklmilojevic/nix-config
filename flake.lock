@@ -961,11 +961,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796725655,
-        "narHash": "sha256-l9djUDUi8eLPZh9nb/cKUs/jWJzCBVphWZQN+JlB54I=",
+        "lastModified": 1796755042,
+        "narHash": "sha256-iINi6AulZVaC/q5NBNxxWtKIC3zedyEDap86WnFUZFs=",
         "owner": "nklmilojevic",
         "repo": "thurm",
-        "rev": "b7848b1a57e743f105bcc9326cfbeea9dd3c8a5c",
+        "rev": "1dd24c4cf7c7a2c066a9edc82b4d8f7b56ac9d7e",
         "type": "github"
       },
       "original": {
