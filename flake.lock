@@ -799,11 +799,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1796846640,
-        "narHash": "sha256-Jhn739Abm/yWcdxaRlUEIW1TCvdh1n/ZuxBOJmciK+0=",
+        "lastModified": 1796852218,
+        "narHash": "sha256-T6l9sMgM7m6gwjVqdeinXY6NoxcymcR0y1J1AxmbYsA=",
         "owner": "nklmilojevic",
         "repo": "pi-flake",
-        "rev": "2d9836459bf061825800bef1d3fb35479c3a164e",
+        "rev": "bf249fca686282b2b06d1b3717dfd3afbced1a24",
         "type": "github"
       },
       "original": {
