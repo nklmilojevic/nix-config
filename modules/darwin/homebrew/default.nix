@@ -29,7 +29,10 @@
     ++ lib.optionals isRemote [
       {
         name = "jundot/omlx/omlx";
-        args = [ "with-custom-kernel" ];
+        args = [
+          "with-custom-kernel"
+          "with-grammar"
+        ];
         restart_service = "changed";
       }
       "llama.cpp"

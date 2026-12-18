@@ -60,6 +60,11 @@
       flake = false;
     };
 
+    homebrew-openai-tools = {
+      url = "github:openai/homebrew-tools";
+      flake = false;
+    };
+
     krewfile = {
       url = "github:brumhard/krewfile";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -330,6 +335,7 @@
                       }
                       // lib.optionalAttrs isRemote {
                         "jundot/homebrew-omlx" = inputs.homebrew-omlx;
+                        "openai/homebrew-tools" = inputs.homebrew-openai-tools;
                       };
                       mutableTaps = true;
                     };
