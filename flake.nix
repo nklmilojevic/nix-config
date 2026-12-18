@@ -83,12 +83,6 @@
       inputs.flake-utils.follows = "flake-utils";
     };
 
-    antigravity-cli-nix = {
-      url = "github:nklmilojevic/antigravity-cli-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-utils.follows = "flake-utils";
-    };
-
     talosctl = {
       url = "github:nklmilojevic/talosctl-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -188,7 +182,6 @@
       nix-homebrew,
       claude-code-overlay,
       codex-cli-nix,
-      antigravity-cli-nix,
       talosctl,
       mailersend-cli,
       mailerlite-cli,
@@ -202,7 +195,9 @@
       ...
     }@inputs:
     let
+      localOverlay = import ./pkgs;
       overlays = [
+        localOverlay
         (
           final: _prev:
           let
@@ -217,20 +212,9 @@
             pi = pi.packages.${system}.pi;
             varlock = varlock.packages.${system}.varlock;
             codex = codex-cli-nix.packages.${system}.default;
-            antigravity-cli = antigravity-cli-nix.packages.${system}.default;
             mailersend = mailersend-cli.packages.${system}.default;
             mailerlite = mailerlite-cli.packages.${system}.default;
             atuin = atuin-nix.packages.${system}.default;
-            # Vikunja's agent CLI; keep the version in step with the Vikunja server.
-            veans = final.callPackage ./pkgs/veans.nix { };
-            # Copy-on-write Git worktrees for coding agents.
-            git-twig = final.callPackage ./pkgs/git-twig.nix { };
-            # Terminal reader for PDFs, Markdown, diffs, PRs and agent plans.
-            leaf = final.callPackage ./pkgs/leaf.nix { };
-            # Slim iOS simulators by disabling unneeded background daemons.
-            simslim = final.callPackage ./pkgs/simslim.nix { };
-            # Headless iOS simulator control, streaming, and input injection.
-            baguette = final.callPackage ./pkgs/baguette.nix { };
           }
         )
       ];
@@ -240,8 +224,24 @@
         "aarch64-darwin"
       ];
 
+      overlayUpdateSpecs =
+        let
+          specPkgs = import nixpkgs {
+            system = "aarch64-darwin";
+            config.allowUnfree = true;
+            overlays = [ localOverlay ];
+          };
+        in
+        nixpkgs.lib.mapAttrs (name: drv: {
+          file = "pkgs/${name}.nix";
+          inherit (drv) pname version;
+          update = drv.passthru.update or null;
+        }) (localOverlay specPkgs specPkgs);
+
       # Import custom library functions
-      lib = import ./lib { inherit (nixpkgs) lib; };
+      lib = import ./lib { inherit (nixpkgs) lib; } // {
+        inherit overlayUpdateSpecs;
+      };
     in
     flake-utils.lib.eachSystem supportedSystems (
       system:
@@ -253,12 +253,9 @@
       in
       {
         # Local packages defined in ./pkgs, exposed so machines can build them directly.
-        packages = {
-          inherit (pkgs) git-twig leaf veans;
-        }
-        // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-          inherit (pkgs) baguette simslim;
-        };
+        packages = nixpkgs.lib.filterAttrs (_name: drv: builtins.elem system (drv.meta.platforms or [ ])) (
+          localOverlay pkgs pkgs
+        );
 
         formatter = pkgs.nixfmt-tree;
 
@@ -293,12 +290,23 @@
               touch $out
             '';
 
+        checks.update-overlays =
+          pkgs.runCommand "update-overlays-test"
+            {
+              nativeBuildInputs = [ pkgs.python3 ];
+            }
+            ''
+              python3 -m unittest discover -s ${./scripts} -p 'test_*.py'
+              touch $out
+            '';
+
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             deadnix
             just
             nil
             nixfmt
+            python3
             statix
           ];
         };
@@ -307,6 +315,7 @@
     // {
       # Expose library functions for external use
       inherit lib;
+      overlays.default = localOverlay;
 
       darwinConfigurations =
         let

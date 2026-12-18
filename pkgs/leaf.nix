@@ -7,22 +7,22 @@
   fontconfig,
 }:
 let
-  version = "0.20.3";
+  version = "0.22.0";
   # Official release tarballs include the macOS Xcode 26 / iOS Simulator native
   # helpers (WebKit browser, Simulator, 3D model viewer, audio captions, Duo
   # hinge) that build.rs cannot compile inside a Nix sandbox.
   sources = {
     aarch64-darwin = {
       target = "aarch64-apple-darwin";
-      hash = "sha256-h0OpuWw5eMRLKvonY/u+fBOZy1vhx56ZlWfhGR6pbtY=";
+      hash = "sha256-DDIZ/rNpJoVpvUKImjTFr1g1FRYkIpQZb24oipRJHLg=";
     };
     x86_64-linux = {
       target = "x86_64-unknown-linux-gnu";
-      hash = "sha256-xqyjczTK1WkiaKxoqvFB0MZyR5zp2HUyRslv/vJGjXk=";
+      hash = "sha256-hTPPxKMtn8rMhxnN2GnzZZVuSdISeBwcBRoBP5KlvFA=";
     };
     aarch64-linux = {
       target = "aarch64-unknown-linux-gnu";
-      hash = "sha256-E2BIGNPLtJglwKTPgu8FcoRThOk4933xe5AvCzDj1gA=";
+      hash = "sha256-hSnWu6m5wfSEEXxP2gD/qGWgIDTMiowikbSk9uRBW5k=";
     };
   };
   source =
@@ -58,6 +58,13 @@ stdenv.mkDerivation {
     install -Dm644 LICENSE.assimp $out/share/doc/leaf/LICENSE.assimp
     runHook postInstall
   '';
+
+  passthru.update = {
+    type = "github-release";
+    repo = "DeepanshuMishraa/leaf";
+    asset = "leaf-{target}.tar.gz";
+    inherit sources;
+  };
 
   meta = {
     description = "Read PDFs, markdown files and web articles in the terminal, and review diffs";

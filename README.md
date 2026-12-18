@@ -93,6 +93,7 @@ After that, use `just darwin-refresh` for every later change.
 - **`just universal-build`**: Build and apply configuration (combines `build` and `switch`).
 - **`just darwin-refresh`**: Refresh the Nix-Darwin configuration in one step.
 - **`just update`**: Update the `flake.lock` file.
+- **`just update-overlays`**: Update local overlay packages in `pkgs/` (`--check`, `--dry-run`, `--include-pinned`, or package names).
 - **`just clean`**: Clean build artifacts.
 - **`just edit`**: Open configuration files for editing.
 - **`just status`**: Show the current Nix-Darwin and Home Manager status.
@@ -161,6 +162,7 @@ just secrets install-fonts # macOS only
 ## Maintenance
 
 - **Update dependencies**: `just update`
+- **Update local overlay packages**: `just update-overlays`
 - **Clean build artifacts**: `just clean`
 - **Check configuration status**: `just status`
 

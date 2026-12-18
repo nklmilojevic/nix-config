@@ -4,11 +4,11 @@
   fetchurl,
 }:
 let
-  version = "0.5.8";
+  version = "0.6.0";
   sources = {
     aarch64-darwin = {
       target = "macOS_arm64";
-      hash = "sha256-3d/ISB2fQ5Z+kNdlxJCfcvsNp4oZHkVxZbSPddTHoL0=";
+      hash = "sha256-fWCaxi7SLeOAyMAbRyC1Crl7V5IqIXKw3Bq95T7S6WM=";
     };
   };
   source =
@@ -37,6 +37,13 @@ stdenvNoCC.mkDerivation {
     ln -s ../libexec/baguette/baguette $out/bin/baguette
     runHook postInstall
   '';
+
+  passthru.update = {
+    type = "github-release";
+    repo = "tddworks/baguette";
+    asset = "baguette_v{version}_{target}.tar.gz";
+    inherit sources;
+  };
 
   meta = {
     description = "Headless control for iOS simulators, real iPhones, and Android emulators";

@@ -44,6 +44,15 @@ stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
+  passthru.update = {
+    type = "github-release";
+    repo = "go-vikunja/vikunja";
+    asset = "veans-v{version}-{target}-full.zip";
+    pinned = true;
+    pinReason = "Keep in step with the Vikunja server";
+    inherit sources;
+  };
+
   meta = {
     description = "Agent task tracking on a Vikunja board";
     homepage = "https://github.com/go-vikunja/vikunja/tree/main/veans";

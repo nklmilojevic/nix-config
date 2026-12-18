@@ -4,11 +4,11 @@
   fetchurl,
 }:
 let
-  version = "0.15.0";
+  version = "0.18.0";
   sources = {
     aarch64-darwin = {
       target = "macos-arm64";
-      hash = "sha256-jbLXucQffLySXIg6KQeilB6Li/jW/IzEznNDqDDWGjE=";
+      hash = "sha256-0WHOk4lFI5u6rqdnlpxWI1z/TtdgXA1gMkomRiY8ACA=";
     };
   };
   source =
@@ -32,6 +32,13 @@ stdenvNoCC.mkDerivation {
     install -Dm755 simslim $out/bin/simslim
     runHook postInstall
   '';
+
+  passthru.update = {
+    type = "github-release";
+    repo = "MobAI-App/simslim";
+    asset = "simslim-v{version}-{target}.tar.gz";
+    inherit sources;
+  };
 
   meta = {
     description = "Run more iOS simulators on one Mac by disabling unneeded background daemons";

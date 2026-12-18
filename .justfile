@@ -60,6 +60,11 @@ update:
     echo "Updating flake.lock..."
     nix flake update
 
+# Update local overlay packages in pkgs/
+[group('Nix')]
+update-overlays *args:
+    python3 scripts/update-overlays.py {{ args }}
+
 # Show the current Nix-Darwin and Home Manager status
 [group('Nix')]
 status:

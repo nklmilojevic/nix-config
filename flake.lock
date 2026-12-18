@@ -1,28 +1,5 @@
 {
   "nodes": {
-    "antigravity-cli-nix": {
-      "inputs": {
-        "flake-utils": [
-          "flake-utils"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797540844,
-        "narHash": "sha256-AXT3oiDHyRn3oeZU6M/DcUurMRoPHwWULNucSSXV1Rw=",
-        "owner": "nklmilojevic",
-        "repo": "antigravity-cli-nix",
-        "rev": "04f9a0aeb91a85b0f60b9cff000e64f3dd2d6cfc",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nklmilojevic",
-        "repo": "antigravity-cli-nix",
-        "type": "github"
-      }
-    },
     "asc": {
       "inputs": {
         "flake-parts": [
@@ -830,7 +807,6 @@
     },
     "root": {
       "inputs": {
-        "antigravity-cli-nix": "antigravity-cli-nix",
         "asc": "asc",
         "atuin-nix": "atuin-nix",
         "catppuccin": "catppuccin",
