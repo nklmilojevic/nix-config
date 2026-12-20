@@ -7,22 +7,22 @@
   fontconfig,
 }:
 let
-  version = "0.22.0";
+  version = "0.22.1";
   # Official release tarballs include the macOS Xcode 26 / iOS Simulator native
   # helpers (WebKit browser, Simulator, 3D model viewer, audio captions, Duo
   # hinge) that build.rs cannot compile inside a Nix sandbox.
   sources = {
     aarch64-darwin = {
       target = "aarch64-apple-darwin";
-      hash = "sha256-DDIZ/rNpJoVpvUKImjTFr1g1FRYkIpQZb24oipRJHLg=";
+      hash = "sha256-OM0bva01RgZeejbpcam/s8F8mOyLxUav7YNZG1juos8=";
     };
     x86_64-linux = {
       target = "x86_64-unknown-linux-gnu";
-      hash = "sha256-hTPPxKMtn8rMhxnN2GnzZZVuSdISeBwcBRoBP5KlvFA=";
+      hash = "sha256-zoXsuVDd2HFG9b2WXwI0e8K2++lV71kETQs2SBxmjfg=";
     };
     aarch64-linux = {
       target = "aarch64-unknown-linux-gnu";
-      hash = "sha256-hSnWu6m5wfSEEXxP2gD/qGWgIDTMiowikbSk9uRBW5k=";
+      hash = "sha256-rvuaApa1L528tLX4KtgWM28UHz44xXrtvuEEvxDVoM0=";
     };
   };
   source =

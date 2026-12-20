@@ -25,6 +25,7 @@ with pkgs;
   playwright
 
   # Build/task tools
+  asc
   go-task
   just
   lefthook

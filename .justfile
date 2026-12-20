@@ -54,9 +54,9 @@ darwin-refresh:
     echo "Refreshing Nix-Darwin configuration..."
     sudo darwin-rebuild switch --flake . --show-trace
 
-# Update the flake.lock file
+# Update local overlay packages and the flake.lock file
 [group('Nix')]
-update:
+update: update-overlays
     echo "Updating flake.lock..."
     nix flake update
 

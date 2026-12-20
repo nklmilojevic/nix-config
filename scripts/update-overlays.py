@@ -50,6 +50,12 @@ class AntigravitySource:
 
 
 @dataclass(frozen=True)
+class ClaudeCodeSource:
+    platform: str
+    hash: str
+
+
+@dataclass(frozen=True)
 class GitHubReleaseSpec:
     repo: str
     asset: str
@@ -67,7 +73,16 @@ class AntigravityManifestSpec:
     pin_reason: str | None = None
 
 
-UpdateSpec = GitHubReleaseSpec | AntigravityManifestSpec
+@dataclass(frozen=True)
+class ClaudeCodeManifestSpec:
+    version_url: str
+    manifest_base_url: str
+    sources: dict[str, ClaudeCodeSource]
+    pinned: bool = False
+    pin_reason: str | None = None
+
+
+UpdateSpec = GitHubReleaseSpec | AntigravityManifestSpec | ClaudeCodeManifestSpec
 
 
 @dataclass(frozen=True)
@@ -191,6 +206,29 @@ def _parse_update_spec(raw: Any, pkg_name: str) -> UpdateSpec | None:
             pin_reason=pin_reason,
         )
 
+    if update_type == "claude-code-manifest":
+        version_url = _require_str(raw, "versionUrl", f"{pkg_name}.update")
+        manifest_base_url = _require_str(raw, "manifestBaseUrl", f"{pkg_name}.update")
+        cc_sources: dict[str, ClaudeCodeSource] = {}
+        for system, entry in raw_sources.items():
+            if not isinstance(entry, Mapping):
+                raise ValueError(
+                    f"{pkg_name}.update.sources.{system}: must be an attrset"
+                )
+            cc_sources[system] = ClaudeCodeSource(
+                platform=_require_str(
+                    entry, "platform", f"{pkg_name}.update.sources.{system}"
+                ),
+                hash=_require_str(entry, "hash", f"{pkg_name}.update.sources.{system}"),
+            )
+        return ClaudeCodeManifestSpec(
+            version_url=version_url,
+            manifest_base_url=manifest_base_url,
+            sources=cc_sources,
+            pinned=pinned,
+            pin_reason=pin_reason,
+        )
+
     raise ValueError(f"{pkg_name}.update: unsupported update type {update_type!r}")
 
 
@@ -238,8 +276,7 @@ def _http_get_json(url: str, headers: Mapping[str, str] | None = None) -> Any:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def fetch_github_latest_release(repo: str) -> dict[str, Any]:
-    endpoint = f"repos/{repo}/releases/latest"
+def _fetch_github_json(endpoint: str) -> Any:
     if shutil.which("gh"):
         proc = subprocess.run(
             ["gh", "api", endpoint],
@@ -250,9 +287,7 @@ def fetch_github_latest_release(repo: str) -> dict[str, Any]:
         )
         if proc.returncode == 0:
             try:
-                data = json.loads(proc.stdout)
-                if isinstance(data, dict):
-                    return data
+                return json.loads(proc.stdout)
             except json.JSONDecodeError:
                 pass
 
@@ -260,10 +295,21 @@ def fetch_github_latest_release(repo: str) -> dict[str, Any]:
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    data = _http_get_json(f"https://api.github.com/{endpoint}", headers=headers)
+    return _http_get_json(f"https://api.github.com/{endpoint}", headers=headers)
+
+
+def fetch_github_latest_release(repo: str) -> dict[str, Any]:
+    data = _fetch_github_json(f"repos/{repo}/releases/latest")
     if not isinstance(data, dict):
         raise ValueError(f"unexpected GitHub API response for {repo}")
     return data
+
+
+def fetch_github_releases(repo: str) -> list[dict[str, Any]]:
+    data = _fetch_github_json(f"repos/{repo}/releases?per_page=30")
+    if not isinstance(data, list):
+        raise ValueError(f"unexpected GitHub releases response for {repo}")
+    return [r for r in data if isinstance(r, dict)]
 
 
 def hash_url_sha256_sri(url: str) -> str:
@@ -288,6 +334,7 @@ def check_github_release(
     spec: GitHubReleaseSpec,
     *,
     fetch_release: Callable[[str], dict[str, Any]] = fetch_github_latest_release,
+    fetch_releases: Callable[[str], list[dict[str, Any]]] = fetch_github_releases,
     download_hash: Callable[[str], str] = hash_url_sha256_sri,
 ) -> CheckOutcome:
     try:
@@ -301,11 +348,33 @@ def check_github_release(
             pkg, Status.ERROR, message="release response missing tag_name"
         )
     if spec.tag_prefix and not tag_name.startswith(spec.tag_prefix):
-        return CheckOutcome(
-            pkg,
-            Status.ERROR,
-            message=f"tag {tag_name!r} does not start with prefix {spec.tag_prefix!r}",
+        # Monorepos (e.g. dmno-dev/varlock) publish unrelated plugin releases on
+        # the same repo, so /releases/latest may not match tag_prefix.
+        try:
+            releases = fetch_releases(spec.repo)
+        except Exception as exc:
+            return CheckOutcome(
+                pkg, Status.ERROR, message=f"GitHub releases fetch failed: {exc}"
+            )
+        matching = next(
+            (
+                r
+                for r in releases
+                if not r.get("draft")
+                and not r.get("prerelease")
+                and isinstance(r.get("tag_name"), str)
+                and r["tag_name"].startswith(spec.tag_prefix)
+            ),
+            None,
         )
+        if matching is None:
+            return CheckOutcome(
+                pkg,
+                Status.ERROR,
+                message=f"tag {tag_name!r} does not start with prefix {spec.tag_prefix!r}",
+            )
+        release = matching
+        tag_name = matching["tag_name"]
     new_version = tag_name[len(spec.tag_prefix) :]
     if not new_version:
         return CheckOutcome(
@@ -470,6 +539,78 @@ def check_antigravity_manifest(
     )
 
 
+def check_claude_code_manifest(
+    pkg: PackageSpec,
+    spec: ClaudeCodeManifestSpec,
+    *,
+    fetch_json: Callable[[str], Any] = _http_get_json,
+) -> CheckOutcome:
+    try:
+        version_payload = fetch_json(spec.version_url)
+    except Exception as exc:
+        return CheckOutcome(
+            pkg, Status.ERROR, message=f"version fetch failed: {exc}"
+        )
+    if not isinstance(version_payload, dict):
+        return CheckOutcome(
+            pkg, Status.ERROR, message="version endpoint returned unexpected payload"
+        )
+    new_version = version_payload.get("version")
+    if not isinstance(new_version, str) or not new_version:
+        return CheckOutcome(
+            pkg, Status.ERROR, message="version payload missing valid version"
+        )
+
+    manifest_url = f"{spec.manifest_base_url.rstrip('/')}/{new_version}/manifest.json"
+    try:
+        manifest = fetch_json(manifest_url)
+    except Exception as exc:
+        return CheckOutcome(
+            pkg, Status.ERROR, message=f"manifest fetch failed ({manifest_url}): {exc}"
+        )
+    if not isinstance(manifest, dict) or not isinstance(
+        manifest.get("platforms"), dict
+    ):
+        return CheckOutcome(
+            pkg, Status.ERROR, message="manifest payload missing platforms map"
+        )
+
+    platforms = manifest["platforms"]
+    new_sources: dict[str, SourceUpdate] = {}
+    for system, src in spec.sources.items():
+        entry = platforms.get(src.platform)
+        if not isinstance(entry, dict):
+            return CheckOutcome(
+                pkg,
+                Status.ERROR,
+                message=f"manifest missing platform {src.platform!r} for {system}",
+            )
+        checksum = entry.get("checksum")
+        try:
+            sri_hash = hex_to_sri("sha256", checksum)  # type: ignore[arg-type]
+        except ValueError as exc:
+            return CheckOutcome(
+                pkg,
+                Status.ERROR,
+                message=f"manifest for {system} ({src.platform}) has invalid checksum: {exc}",
+            )
+        new_sources[system] = SourceUpdate(hash=sri_hash)
+
+    changed = new_version != pkg.version or any(
+        new_sources[sys_name].hash != src.hash
+        for sys_name, src in spec.sources.items()
+    )
+    if not changed:
+        return CheckOutcome(pkg, Status.UP_TO_DATE, new_version=new_version)
+
+    return CheckOutcome(
+        pkg,
+        Status.OUTDATED,
+        new_version=new_version,
+        new_sources=new_sources,
+    )
+
+
 def _source_field(entry: Any, key: str) -> str | None:
     if isinstance(entry, Mapping):
         val = entry.get(key)
@@ -618,6 +759,8 @@ def _check_package(pkg: PackageSpec) -> CheckOutcome:
         return check_github_release(pkg, pkg.update)
     if isinstance(pkg.update, AntigravityManifestSpec):
         return check_antigravity_manifest(pkg, pkg.update)
+    if isinstance(pkg.update, ClaudeCodeManifestSpec):
+        return check_claude_code_manifest(pkg, pkg.update)
     return CheckOutcome(pkg, Status.SKIPPED, message="no passthru.update metadata")
 
 

@@ -50,11 +50,6 @@
       flake = false;
     };
 
-    homebrew-omlx = {
-      url = "github:jundot/omlx";
-      flake = false;
-    };
-
     homebrew-llmkube = {
       url = "github:defilantech/homebrew-tap";
       flake = false;
@@ -71,65 +66,14 @@
       inputs.flake-utils.follows = "flake-utils";
     };
 
-    claude-code-overlay = {
-      url = "github:nklmilojevic/claude-code-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
-    };
-
-    codex-cli-nix = {
-      url = "github:nklmilojevic/codex-cli-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-utils.follows = "flake-utils";
-    };
-
-    talosctl = {
-      url = "github:nklmilojevic/talosctl-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
-    };
-
-    mailersend-cli = {
-      url = "github:mailersend/mailersend-cli";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-utils.follows = "flake-utils";
-    };
-
-    mailerlite-cli = {
-      url = "github:mailerlite/mailerlite-cli";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-utils.follows = "flake-utils";
-    };
-
-    atuin-nix = {
-      url = "github:nklmilojevic/atuin-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-utils.follows = "flake-utils";
-    };
-
-    # sofka and pi compile from source; their own nixpkgs keeps the store paths
-    # their CI pushes to Cachix. The other personal flakes only fetch prebuilt
-    # binaries, so they follow ours.
+    # sofka, vesnik, and metla compile from source; their own nixpkgs keeps
+    # the store paths their CI pushes to Cachix.
     sofka = {
       url = "github:nklmilojevic/sofka";
       inputs.home-manager.follows = "home-manager";
     };
 
-    vesnik = {
-      url = "github:nklmilojevic/vesnik";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    omp = {
-      url = "github:nklmilojevic/omp-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
-    };
-
-    pi = {
-      url = "github:nklmilojevic/pi-flake";
-      inputs.flake-parts.follows = "flake-parts";
-    };
+    vesnik.url = "github:nklmilojevic/vesnik";
 
     # Secure Enclave-backed SSH keys and Git SSH signing (github.com only).
     enklava = {
@@ -137,19 +81,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.home-manager.follows = "home-manager";
-    };
-
-    varlock = {
-      url = "github:nklmilojevic/varlock-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
-    };
-
-    # App Store Connect CLI (asccli.sh) from its release binaries.
-    asc = {
-      url = "github:nklmilojevic/asc-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
     };
 
     thurm = {
@@ -166,7 +97,6 @@
     # Finds finished git worktrees across ~/dev and removes them.
     metla = {
       url = "github:nklmilojevic/metla";
-      inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
 
@@ -180,17 +110,8 @@
       home-manager,
       darwin,
       nix-homebrew,
-      claude-code-overlay,
-      codex-cli-nix,
-      talosctl,
-      mailersend-cli,
-      mailerlite-cli,
-      atuin-nix,
       sofka,
       vesnik,
-      omp,
-      pi,
-      varlock,
       determinate,
       ...
     }@inputs:
@@ -204,17 +125,8 @@
             system = final.stdenv.hostPlatform.system;
           in
           {
-            claude-code = claude-code-overlay.packages.${system}.default;
-            talosctl = talosctl.packages.${system}.talosctl;
             sofka = sofka.packages.${system}.sofka;
             vesnik = vesnik.packages.${system}.vesnik;
-            omp = omp.packages.${system}.omp;
-            pi = pi.packages.${system}.pi;
-            varlock = varlock.packages.${system}.varlock;
-            codex = codex-cli-nix.packages.${system}.default;
-            mailersend = mailersend-cli.packages.${system}.default;
-            mailerlite = mailerlite-cli.packages.${system}.default;
-            atuin = atuin-nix.packages.${system}.default;
           }
         )
       ];
@@ -343,7 +255,6 @@
                         "defilantech/homebrew-tap" = inputs.homebrew-llmkube;
                       }
                       // lib.optionalAttrs isRemote {
-                        "jundot/homebrew-omlx" = inputs.homebrew-omlx;
                         "openai/homebrew-tools" = inputs.homebrew-openai-tools;
                       };
                       mutableTaps = true;

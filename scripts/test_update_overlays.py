@@ -398,6 +398,81 @@ class TestCheckGitHubRelease(unittest.TestCase):
         self.assertIn("baguette_v0.6.0_linux_x64.zip", outcome.message)
         self.assertNotIn("checksums.txt", outcome.message)
 
+    def test_falls_back_to_releases_list_when_latest_tag_prefix_mismatches(self) -> None:
+        spec = mod.GitHubReleaseSpec(
+            repo="dmno-dev/varlock",
+            asset="varlock-{target}.tar.gz",
+            tag_prefix="varlock@",
+            sources={
+                "aarch64-darwin": mod.GitHubSource(
+                    target="macos-arm64", hash="sha256-OLD="
+                )
+            },
+        )
+        pkg = mod.PackageSpec(
+            name="varlock",
+            file="pkgs/varlock.nix",
+            pname="varlock",
+            version="1.17.1",
+            update=spec,
+        )
+        hex256, sri256 = _make_sri("sha256", 0x33)
+
+        outcome = mod.check_github_release(
+            pkg,
+            spec,
+            fetch_release=lambda _repo: {
+                "tag_name": "@varlock/plugin@2.2.0",
+                "assets": [],
+            },
+            fetch_releases=lambda _repo: [
+                {"tag_name": "varlock@1.27.0-rc.1", "prerelease": True, "assets": []},
+                {"tag_name": "varlock@1.26.0", "draft": True, "assets": []},
+                {
+                    "tag_name": "varlock@1.25.0",
+                    "draft": False,
+                    "prerelease": False,
+                    "assets": [
+                        {
+                            "name": "varlock-macos-arm64.tar.gz",
+                            "digest": f"sha256:{hex256}",
+                        }
+                    ],
+                },
+            ],
+        )
+        self.assertEqual(outcome.status, mod.Status.OUTDATED)
+        self.assertEqual(outcome.new_version, "1.25.0")
+        assert outcome.new_sources is not None
+        self.assertEqual(outcome.new_sources["aarch64-darwin"].hash, sri256)
+
+    def test_errors_when_no_release_matches_tag_prefix(self) -> None:
+        spec = mod.GitHubReleaseSpec(
+            repo="dmno-dev/varlock",
+            asset="varlock-{target}.tar.gz",
+            tag_prefix="varlock@",
+            sources={
+                "aarch64-darwin": mod.GitHubSource(
+                    target="macos-arm64", hash="sha256-OLD="
+                )
+            },
+        )
+        pkg = mod.PackageSpec(
+            name="varlock",
+            file="pkgs/varlock.nix",
+            pname="varlock",
+            version="1.17.1",
+            update=spec,
+        )
+        outcome = mod.check_github_release(
+            pkg,
+            spec,
+            fetch_release=lambda _repo: {"tag_name": "other@1.0.0", "assets": []},
+            fetch_releases=lambda _repo: [{"tag_name": "other@0.9.0", "assets": []}],
+        )
+        self.assertEqual(outcome.status, mod.Status.ERROR)
+        self.assertIn("varlock@", outcome.message)
+
 
 class TestCheckAntigravityManifest(unittest.TestCase):
     def _make_pkg(self) -> tuple[mod.PackageSpec, mod.AntigravityManifestSpec]:
@@ -479,6 +554,71 @@ class TestCheckAntigravityManifest(unittest.TestCase):
         assert outcome.new_sources is not None
         self.assertEqual(outcome.new_sources["x86_64-linux"].hash, sri_linux)
         self.assertEqual(outcome.new_sources["aarch64-darwin"].hash, sri_darwin_new)
+
+
+class TestCheckClaudeCodeManifest(unittest.TestCase):
+    def _make_pkg(self) -> tuple[mod.PackageSpec, mod.ClaudeCodeManifestSpec]:
+        _, sri_linux = _make_sri("sha256", 0x01)
+        _, sri_darwin = _make_sri("sha256", 0x02)
+        spec = mod.ClaudeCodeManifestSpec(
+            version_url="https://example.invalid/latest",
+            manifest_base_url="https://example.invalid/releases",
+            sources={
+                "x86_64-linux": mod.ClaudeCodeSource(
+                    platform="linux-x64", hash=sri_linux
+                ),
+                "aarch64-darwin": mod.ClaudeCodeSource(
+                    platform="darwin-arm64", hash=sri_darwin
+                ),
+            },
+        )
+        pkg = mod.PackageSpec(
+            name="claude-code",
+            file="pkgs/claude-code.nix",
+            pname="claude",
+            version="2.1.352",
+            update=spec,
+        )
+        return pkg, spec
+
+    def test_detects_update_and_converts_checksums(self) -> None:
+        pkg, spec = self._make_pkg()
+        hex_linux, sri_linux = _make_sri("sha256", 0xAA)
+        hex_darwin, sri_darwin = _make_sri("sha256", 0xBB)
+
+        def fake_fetch(url: str):
+            if url == spec.version_url:
+                return {"version": "2.1.353"}
+            self.assertEqual(
+                url, "https://example.invalid/releases/2.1.353/manifest.json"
+            )
+            return {
+                "version": "2.1.353",
+                "platforms": {
+                    "linux-x64": {"checksum": hex_linux},
+                    "darwin-arm64": {"checksum": hex_darwin},
+                },
+            }
+
+        outcome = mod.check_claude_code_manifest(pkg, spec, fetch_json=fake_fetch)
+        self.assertEqual(outcome.status, mod.Status.OUTDATED)
+        self.assertEqual(outcome.new_version, "2.1.353")
+        assert outcome.new_sources is not None
+        self.assertEqual(outcome.new_sources["x86_64-linux"].hash, sri_linux)
+        self.assertEqual(outcome.new_sources["aarch64-darwin"].hash, sri_darwin)
+
+    def test_errors_on_missing_platform(self) -> None:
+        pkg, spec = self._make_pkg()
+        hex_linux, _ = _make_sri("sha256", 0xAA)
+
+        def fake_fetch(url: str):
+            if url == spec.version_url:
+                return {"version": "2.1.353"}
+            return {"platforms": {"linux-x64": {"checksum": hex_linux}}}
+
+        outcome = mod.check_claude_code_manifest(pkg, spec, fetch_json=fake_fetch)
+        self.assertEqual(outcome.status, mod.Status.ERROR)
+        self.assertIn("darwin-arm64", outcome.message)
 
 
 class TestSelectionRules(unittest.TestCase):
