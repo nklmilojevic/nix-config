@@ -9,23 +9,23 @@
   libpulseaudio,
 }:
 let
-  version = "19.8.6";
+  version = "19.8.11";
   sources = {
     x86_64-linux = {
       target = "linux-x64";
-      hash = "sha256-22FELLiS/xV3EkJDIlUSGlatwW+CBNvg9P2NwELjbRQ=";
+      hash = "sha256-nNM7NxQQ67/7NiuF/nJDFhNxp8OBDOZjoiFrxX6OGTY=";
     };
     aarch64-linux = {
       target = "linux-arm64";
-      hash = "sha256-8QEpuxDyNiflMtBF6oMWPF5tAu1tnCV5N39DSIzC8ds=";
+      hash = "sha256-Q75Q12FO1Q4s2fj4BW0mmA7ALQ5oNqSq3PI/ptfXsD8=";
     };
     x86_64-darwin = {
       target = "darwin-x64";
-      hash = "sha256-zZMV+5Kc/SAozp4VOMkhhEZebj/lqzsrjo6pRPm8ZY4=";
+      hash = "sha256-2m8q+8xlSp5aFFLTdSlRIhECRao0S+3fH2KI7UA8yYg=";
     };
     aarch64-darwin = {
       target = "darwin-arm64";
-      hash = "sha256-3k+iAD4zTc+C6u8JNJpiEX+w2CLk0oC3hd+nVg9S4m8=";
+      hash = "sha256-9Fvhc4AMJTLt5OKgh8IxdDtAdWwVQbImw2IarDT4pkk=";
     };
   };
   source =

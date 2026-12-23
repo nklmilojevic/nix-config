@@ -21,28 +21,12 @@
     onActivation.cleanup = "uninstall";
     onActivation.upgrade = true;
 
-    taps =
-      builtins.attrNames config.nix-homebrew.taps
-      ++ lib.optionals isRemote [
-        {
-          name = "jundot/omlx";
-          clone_target = "https://github.com/jundot/omlx";
-          force_auto_update = true;
-        }
-      ];
+    taps = builtins.attrNames config.nix-homebrew.taps;
 
     brews = [
       "defilantech/tap/llmkube"
     ]
     ++ lib.optionals isRemote [
-      {
-        name = "jundot/omlx/omlx";
-        args = [
-          "with-custom-kernel"
-          "with-grammar"
-        ];
-        restart_service = "changed";
-      }
       "llama.cpp"
     ];
 

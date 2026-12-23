@@ -4,23 +4,23 @@
   fetchurl,
 }:
 let
-  version = "1.10.0";
+  version = "1.11.0";
   sources = {
     x86_64-linux = {
       target = "linux-x64";
-      hash = "sha256-nTq2PIj5l0t0UmsgZZL1Cy725YWKUBbRdKAjSyimvYI=";
+      hash = "sha256-NH4vnyoz7KCLYFh+In6pJidyvx80Rwipt/wx99K8tro=";
     };
     aarch64-linux = {
       target = "linux-arm64";
-      hash = "sha256-ikgbOhZ/hEKBPiJjsfYCWplICsObHQL4QbRieosqqro=";
+      hash = "sha256-0T37Dqh7usK3QLeikORK7e0xSu+DdqcJywElRSgYbKk=";
     };
     x86_64-darwin = {
       target = "darwin-x64";
-      hash = "sha256-7wAhK7Y0f4HJwKsf3k0HupWP+yYHjgfmxiAqsZB/5OY=";
+      hash = "sha256-ej3Uosxv+SzKM1UwBLcTftCFwBTrbfDpAvnQ/gRvcu8=";
     };
     aarch64-darwin = {
       target = "darwin-arm64";
-      hash = "sha256-9ismfD9aR7XPLFYPiDtZn1ML4XKeWjO030dp6bMrH48=";
+      hash = "sha256-RGKFg7NU6m7TZSvvyPvt/96mNwhs2EXS4Q6DR/JDZiE=";
     };
   };
   source =

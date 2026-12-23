@@ -5,23 +5,23 @@
   installShellFiles,
 }:
 let
-  version = "1.14.8";
+  version = "1.14.9";
   sources = {
     aarch64-linux = {
       target = "linux-arm64";
-      hash = "sha256-jMuzjc6SJi9y8fUgsZxkwfdMrp8h40GfhqrxcMsAg7A=";
+      hash = "sha256-51RQZhuMOoFCcv7rtzwgar5sNaahTnriQRugrO+DUSk=";
     };
     x86_64-linux = {
       target = "linux-amd64";
-      hash = "sha256-yxP0hB2cQXY79elaigab+sXV6RS7mdTQ89U847Y6fs4=";
+      hash = "sha256-CKkJ1E8BuegIc0zvTQbIlouYxFGK8qJvmLy9IcfhEvg=";
     };
     x86_64-darwin = {
       target = "darwin-amd64";
-      hash = "sha256-RfJaqCMocJrNyOdTO855ipeNw7zAR3akLxZi/tsz+YM=";
+      hash = "sha256-wMMg1bl24y1GqNsfc68BokbClUJKV0coCznc8vN2T20=";
     };
     aarch64-darwin = {
       target = "darwin-arm64";
-      hash = "sha256-NtfUC+11zgPpqOeLeCt9VrddgZ/i/idEc4gUnkq4PIQ=";
+      hash = "sha256-KiRSZW4n4CHjR7W3HDZxDFnsZgwNnNNCEl0Lid+bg+o=";
     };
   };
   source =

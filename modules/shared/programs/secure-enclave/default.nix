@@ -25,7 +25,12 @@ in
     identities.github = {
       keyFile = "~/.ssh/id_enclave_github";
       label = "github-enclave";
-      hosts = [ "github.com" ] ++ lib.optionals (!isRemote) [ "knossos" ];
+      hosts = [
+        "github.com"
+        "iroh-relay"
+        "100.116.212.21"
+      ]
+      ++ lib.optionals (!isRemote) [ "knossos" ];
     };
     # ~/.ssh/config is not managed here; it includes this file before `Host *`.
     ssh.configFile = ".ssh/enclave.conf";
