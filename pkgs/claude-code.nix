@@ -10,24 +10,24 @@
   additionalPaths ? [ ],
 }:
 let
-  version = "2.1.357";
+  version = "2.1.358";
   manifestBaseUrl = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases";
   sources = {
     x86_64-linux = {
       platform = "linux-x64";
-      hash = "sha256-E6CnOx/6xd0CfWrpFxX+LSP1xk1qSN33C3AS+ezl3GI=";
+      hash = "sha256-tIZ0Brv0BT5ifUZqRt3gi1CZYuTwzSQN7vwI7UQGF9U=";
     };
     aarch64-linux = {
       platform = "linux-arm64";
-      hash = "sha256-JMZnOnFpQBF0pXvaiI447Sf6DYgjtiFNuckNkHsoV1Q=";
+      hash = "sha256-jigpjmifhLj75m8J7PmsreYBpQODor9GMbsz3RwhxAE=";
     };
     x86_64-darwin = {
       platform = "darwin-x64";
-      hash = "sha256-45HbVia0DlQjvl2/QqtF7csTsjVXCYKGqCJnaBEZF6k=";
+      hash = "sha256-7syGrVNy6UIDEVl5i9ajfSZSpX/HUPq96VRp7nIxCHA=";
     };
     aarch64-darwin = {
       platform = "darwin-arm64";
-      hash = "sha256-xI9nvOelbz7hOSLLA8wOXq9c7WC9I7SzZ9nHfm3J0JE=";
+      hash = "sha256-gsCUfiWPKMyFMdbTf7Nn8G8nMcm8BjaKVAOCUMNLjYk=";
     };
   };
   source =

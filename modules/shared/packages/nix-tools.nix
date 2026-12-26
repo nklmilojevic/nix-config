@@ -7,5 +7,4 @@ with pkgs;
   nixfmt
   statix
   deadnix
-  devenv
 ]

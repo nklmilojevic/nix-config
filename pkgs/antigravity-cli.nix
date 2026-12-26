@@ -6,27 +6,27 @@
   autoPatchelfHook,
 }:
 let
-  version = "1.6.3";
+  version = "1.6.4";
   sources = {
     x86_64-linux = {
       platform = "linux_amd64";
-      url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/linux-x64/cli_linux_x64.tar.gz";
-      hash = "sha512-9UAH73qq/qNlNUWXgMRFD4a/N8QCUDqH2IA2NkVADqtj/aGfzy3rVeRRu/kBlo7OFZDmSKkeQ746wHIxTOEQTw==";
+      url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/linux-x64/cli_linux_x64.tar.gz";
+      hash = "sha512-7FhEwxMM14uczbEOyb9vbslgkztMw+/nwjxqgLRjVZHSpLPMnY4lxa/gtgrd3KNFLL6mcRK63kLwkkCtXh0ycg==";
     };
     aarch64-linux = {
       platform = "linux_arm64";
-      url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/linux-arm/cli_linux_arm64.tar.gz";
-      hash = "sha512-Lfq6si0IH5TZtqv93SoG3Cr6y9ZPwTiJ0Sj2RMHNwXQttRA1HDiSWhLR9dosfJurXOiPk432JRfYIF5OJbdBpg==";
+      url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/linux-arm/cli_linux_arm64.tar.gz";
+      hash = "sha512-TMymTdfriq/MBRM1D01/O0bHHCpxdR7KMpoMSStMWf5ifZ50F4bcug+wLHAUN0c5LrE4BXPOBilpCGiv7kCSZQ==";
     };
     x86_64-darwin = {
       platform = "darwin_amd64";
-      url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/darwin-x64/cli_mac_x64.tar.gz";
-      hash = "sha512-3fORqIbgIe/82+7p6rruRlDHbGIRpCx7ADFZagT+NnCbNLimJpdOK0yDKFG2+SuNarRIen7uuJa91b9fR43UsQ==";
+      url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/darwin-x64/cli_mac_x64.tar.gz";
+      hash = "sha512-ci7vLLEQwxHtoOoWHMhyNNh1kfUsOvPIf08cZAcf1MvPJzrE9GcPBtLxffwt+qSTwOzPO2ctWOl0U9pO3caNPg==";
     };
     aarch64-darwin = {
       platform = "darwin_arm64";
-      url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/darwin-arm/cli_mac_arm64.tar.gz";
-      hash = "sha512-cVopnhe2iuYjHjP1dZzJbY+WKUvuFLJ3TWJVnkKpfmXLlmO/iut59Qqq3wJ3/BoBOnUKGA+PvkLmB7zyL2XnjQ==";
+      url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/darwin-arm/cli_mac_arm64.tar.gz";
+      hash = "sha512-4lD9+7cgNJnmbxUWZoN4pCaVzkUAgIz8K+1XFXnA9WfWb9eRjGB4ICFoVkLPSsHMs3H4eF5bPGm26pe2tDwx6Q==";
     };
   };
   source =

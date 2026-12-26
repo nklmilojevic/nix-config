@@ -17,7 +17,7 @@ in
       # would drop the built-in cache.nixos.org key.
       extra-substituters = cachix.substituters;
       extra-trusted-public-keys = cachix.trusted-public-keys;
-      # devenv (and other nix clients passing restricted settings) require this
+      # required for nix clients passing restricted settings
       trusted-users = [
         "root"
         user
