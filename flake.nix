@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixpkgs-26.11";
     flake-utils = {
       url = "github:numtide/flake-utils";
       inputs.systems.follows = "systems";
@@ -106,6 +107,7 @@
   outputs =
     {
       nixpkgs,
+      nixpkgs-stable,
       flake-utils,
       home-manager,
       darwin,
@@ -120,13 +122,18 @@
       overlays = [
         localOverlay
         (
-          final: _prev:
+          _final: prev:
           let
-            system = final.stdenv.hostPlatform.system;
+            system = prev.stdenv.hostPlatform.system;
           in
           {
             sofka = sofka.packages.${system}.sofka;
             vesnik = vesnik.packages.${system}.vesnik;
+          }
+          // nixpkgs.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
+            # mtr 0.97 fails to compile on aarch64-darwin in nixpkgs-unstable
+            # (ui/curses.c: undeclared identifier 'addwstr').
+            inherit (import nixpkgs-stable { inherit system; }) mtr;
           }
         )
       ];
