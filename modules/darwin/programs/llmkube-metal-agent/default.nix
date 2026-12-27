@@ -33,7 +33,7 @@ lib.mkIf isRemote {
         "--llama-server"
         "/opt/homebrew/bin/llama-server"
         "--omlx-bin"
-        "${homeDir}/.local/bin/omlx"
+        "/var/empty/omlx-is-managed-by-launchd"
         "--allowed-model-roots"
         "${homeDir}/.omlx/models"
         "--allow-model-memory-budget-override"
