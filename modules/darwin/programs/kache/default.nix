@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  hostName,
   ...
 }:
 let
@@ -22,6 +23,14 @@ in
     HOST_CXX = "kache c++"
     CC_KNOWN_WRAPPER_CUSTOM = "kache"
   '';
+
+  # Hardlinks and clones into build trees need the store on the ~/dev volume.
+  xdg.configFile."kache/config.toml" = lib.mkIf (hostName == "knossos") {
+    text = ''
+      [cache]
+      local_store = "${config.home.homeDirectory}/dev/.cache/kache"
+    '';
+  };
 
   # launchd does not create the parent directory of StandardOutPath.
   home.activation.kacheLogDir = lib.hm.dag.entryBefore [ "setupLaunchAgents" ] ''
