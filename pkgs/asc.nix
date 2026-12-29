@@ -5,23 +5,23 @@
   makeWrapper,
 }:
 let
-  version = "7.22.1";
+  version = "7.23.1";
   sources = {
     x86_64-linux = {
       target = "linux_amd64";
-      hash = "sha256-MjlqJWTwcwi14BpzOOKmR7z2iFEl3PkQEh6H2Ae4hZM=";
+      hash = "sha256-A2gblRu1D8CUzhydilMoYoLjtXjatQiTvvKx9wCT0jY=";
     };
     aarch64-linux = {
       target = "linux_arm64";
-      hash = "sha256-5NkMkFlrRtq4TtBjqeh1nAVsEm7A1oCRcDnWXL8gLlk=";
+      hash = "sha256-jZ78hIVrGsw0yKK4FT5O79cLAzLeqzxIp1kW2JxX3WM=";
     };
     x86_64-darwin = {
       target = "macOS_amd64";
-      hash = "sha256-fleFwiAdDyWQEoZAKGtOT9g4x/AZdG7sqAdTM+NR3zE=";
+      hash = "sha256-S4+gQ6ajynIbjYSUIDV/MSH7+jUsPKjH6pteqkY/pz4=";
     };
     aarch64-darwin = {
       target = "macOS_arm64";
-      hash = "sha256-uKoBBA22ikhWEM7ow9Vej6cxx1kBJCR90nAgTwdJ3T8=";
+      hash = "sha256-H/IiGGfl22oWpxeTQ++kFkD7vCuOp7ZQraatP3GvFEY=";
     };
   };
   source =

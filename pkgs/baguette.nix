@@ -4,11 +4,11 @@
   fetchurl,
 }:
 let
-  version = "0.6.2";
+  version = "0.7.0";
   sources = {
     aarch64-darwin = {
       target = "macOS_arm64";
-      hash = "sha256-UHOVgMFiv9abWMo9a2B1qvKo3x81UkG4fOnq/RtzAyk=";
+      hash = "sha256-76NX3eY8ZfJL6o76SU7JgxiAu6A1tLBTbG+KvrRUa90=";
     };
   };
   source =
