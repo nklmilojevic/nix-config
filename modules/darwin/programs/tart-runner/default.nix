@@ -28,9 +28,11 @@ lib.mkIf (hostName == "knossos") {
     vm_memory_mb = 12288
     job_timeout_seconds = 10800
 
+    # katamaran and sofka carry their old label next to home-arm64 until their workflows
+    # have switched to it.
     [[repos]]
     name = "nklmilojevic/katamaran"
-    labels = ["self-hosted", "macOS", "ARM64", "knossos-release"]
+    labels = ["self-hosted", "macOS", "ARM64", "home-arm64", "knossos-release"]
     allow_events = ["release", "workflow_dispatch"]
 
     [[repos]]
@@ -40,7 +42,7 @@ lib.mkIf (hostName == "knossos") {
 
     [[repos]]
     name = "nklmilojevic/sofka"
-    labels = ["self-hosted", "macOS", "ARM64", "knossos-mac"]
+    labels = ["self-hosted", "macOS", "ARM64", "home-arm64", "knossos-mac"]
     allow_events = ["release", "workflow_dispatch", "push", "pull_request"]
 
     [[repos]]
