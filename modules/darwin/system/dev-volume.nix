@@ -7,7 +7,7 @@
   ...
 }:
 let
-  volumeUuid = "B16A3E59-8DAA-4596-84DB-A86AFB6F9E21";
+  volumeUuid = "2538B428-693A-45EB-9F6C-2B299FFB1A83";
   mountPoint = "/Users/${user}/dev";
 in
 lib.mkIf (hostName == "knossos") {

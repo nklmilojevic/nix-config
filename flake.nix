@@ -219,6 +219,16 @@
               touch $out
             '';
 
+        checks.tart-runner =
+          pkgs.runCommand "tart-runner-test"
+            {
+              nativeBuildInputs = [ pkgs.python3 ];
+            }
+            ''
+              python3 -B -m unittest discover -s ${./modules/darwin/programs/tart-runner} -p 'test_*.py'
+              touch $out
+            '';
+
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             deadnix

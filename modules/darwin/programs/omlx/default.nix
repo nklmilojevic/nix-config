@@ -42,6 +42,10 @@ lib.mkIf isRemote {
         "serve"
         "--host"
         "127.0.0.1"
+        "--model-dir"
+        "${homeDir}/dev/var/omlx/models"
+        "--paged-ssd-cache-dir"
+        "${homeDir}/dev/var/omlx/cache"
       ];
       EnvironmentVariables = {
         OMLX_SUPERVISED = "launchd";

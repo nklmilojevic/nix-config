@@ -29,6 +29,7 @@ in
     text = ''
       [cache]
       local_store = "${config.home.homeDirectory}/dev/.cache/kache"
+      local_max_size = "200GiB"
     '';
   };
 

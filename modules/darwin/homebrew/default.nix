@@ -28,6 +28,7 @@
     ]
     ++ lib.optionals isRemote [
       "llama.cpp"
+      "openai/tools/tart"
     ];
 
     casks = [

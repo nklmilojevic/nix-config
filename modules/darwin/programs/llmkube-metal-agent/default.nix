@@ -35,7 +35,7 @@ lib.mkIf isRemote {
         "--omlx-bin"
         "/var/empty/omlx-is-managed-by-launchd"
         "--allowed-model-roots"
-        "${homeDir}/.omlx/models"
+        "${homeDir}/dev/var/omlx/models"
         "--allow-model-memory-budget-override"
       ];
       AssociatedBundleIdentifiers = "dev.llmkube.metal-agent";
