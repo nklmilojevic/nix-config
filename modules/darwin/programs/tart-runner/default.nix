@@ -25,7 +25,7 @@ lib.mkIf (hostName == "knossos") {
     poll_seconds = 20
     max_concurrent = 2
     vm_cpus = 6
-    vm_memory_mb = 12288
+    vm_memory_mb = 10240
     job_timeout_seconds = 10800
 
     # katamaran and sofka carry their old label next to home-arm64 until their workflows
