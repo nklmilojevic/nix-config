@@ -25,7 +25,7 @@ lib.mkIf (hostName == "knossos") {
     poll_seconds = 20
     max_concurrent = 1
     vm_cpus = 8
-    vm_memory_mb = 16384
+    vm_memory_mb = 10240
     job_timeout_seconds = 10800
 
     [[repos]]
