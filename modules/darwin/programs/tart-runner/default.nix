@@ -23,9 +23,9 @@ lib.mkIf (hostName == "knossos") {
     keychain_service = "knossos-tart-runner"
     keychain_account = "github-token"
     poll_seconds = 20
-    max_concurrent = 1
-    vm_cpus = 8
-    vm_memory_mb = 16384
+    max_concurrent = 2
+    vm_cpus = 6
+    vm_memory_mb = 12288
     job_timeout_seconds = 10800
 
     [[repos]]

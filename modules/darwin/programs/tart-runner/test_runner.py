@@ -234,6 +234,13 @@ class SuperviseRunner(GitHubCase):
         self.github([(make_run(1, status="in_progress"), [other])])
         self.assertIn("no job confirmed", self.supervise(assign_timeout=0))
 
+    def test_a_finished_job_of_an_earlier_runner_with_the_same_name_does_not_count(self):
+        done = make_job(10, status="completed", runner_name="ephemeral-x")
+        fork = make_run(2, event="pull_request", head="fork/repo", status="in_progress")
+        taken = make_job(20, status="in_progress", runner_name="ephemeral-x")
+        self.github([(make_run(1, status="in_progress"), [done]), (fork, [taken])])
+        self.assertIn("disallowed run 2", self.supervise())
+
     def test_stops_when_the_check_keeps_failing(self):
         fake = self.github([(make_run(1), [make_job(10)])])
         fake.fail = "status=queued"

@@ -6,6 +6,7 @@ import json
 import os
 import pathlib
 import re
+import secrets
 import signal
 import subprocess
 import sys
@@ -32,8 +33,10 @@ SOFTNET_ARGS = (
     "--net-softnet-allow=out proto udp @host port 53,out proto tcp @host port 53",
 )
 # A login shell, so jobs get the image's Homebrew PATH. No umask change: jobs inherit it.
+# The SSH_* variables of this session go too, or tools in a job (mosh-server, for one) take
+# the job for a remote login and bind to the wrong address.
 GUEST_RUNNER_CMD = (
-    "exec /bin/zsh -lc "
+    "exec /usr/bin/env -u SSH_CONNECTION -u SSH_CLIENT -u SSH_TTY /bin/zsh -lc "
     "'JIT=\"$(cat)\"; exec \"$HOME/actions-runner/run.sh\" --jitconfig \"$JIT\"'"
 )
 ASSIGN_CHECK_SECONDS = 15
@@ -276,7 +279,8 @@ def assigned_job(
 ) -> tuple[dict[str, Any], dict[str, Any]] | None:
     for run in list_active_runs(repo, token):
         for job in list_run_jobs(repo, int(run["id"]), token):
-            if job.get("runner_name") == runner_name:
+            # A finished job keeps its runner's name.
+            if job.get("runner_name") == runner_name and job.get("status") == "in_progress":
                 return run, job
     return None
 
@@ -454,8 +458,10 @@ def run_job(
     job_id = int(job["id"])
     slug = job_slug(repo.name, job_id)
     vm_name = f"{VM_PREFIX}{slug}"
-    # The runner name is shown in the job's public log, so it carries no host name.
-    name = f"ephemeral-{slug}"
+    # The runner name is shown in the job's public log, so it carries no host name. It is
+    # unique per attempt: GitHub keeps a runner that was cut off mid-job registered for a
+    # while, and answers 409 to a second registration under the same name.
+    name = f"ephemeral-{slug}-{secrets.token_hex(3)}"
     proc: subprocess.Popen[bytes] | None = None
     ssh_proc: subprocess.Popen[str] | None = None
     runner_id: int | None = None
@@ -537,8 +543,8 @@ def run_job(
             if cloned:
                 stop_and_delete_vm(cfg, vm_name, proc)
             if runner_id is not None:
-                # A runner that never ran a job stays registered, and its name then answers
-                # 409 when the same job is retried. GitHub already removed one that did run.
+                # A runner that never ran a job stays registered. GitHub already removed one
+                # that finished its job (404) and refuses while it thinks one is busy (422).
                 try:
                     github_request("DELETE", f"/repos/{repo.name}/actions/runners/{runner_id}", token)
                 except GitHubError as exc:
