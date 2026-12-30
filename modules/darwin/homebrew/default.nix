@@ -28,6 +28,9 @@
     ]
     ++ lib.optionals isRemote [
       "llama.cpp"
+      # tart depends on softnet. A listed formula is trusted by name; a dependency from the
+      # same non-official tap is not, and brew then refuses to load any formula.
+      "openai/tools/softnet"
       "openai/tools/tart"
     ];
 
