@@ -73,6 +73,71 @@ class Config:
     repos: tuple[RepoConfig, ...]
 
 
+class Slot:
+    """One VM, and the queued job it was started for."""
+
+    def __init__(self, pool: Slots, job_id: int) -> None:
+        self.pool = pool
+        self.job_id = job_id
+        self.claims_job = True
+
+    def took_another_job(self) -> None:
+        self.pool._unclaim(self)
+
+    def done(self, ok: bool) -> None:
+        self.pool._done(self, ok)
+
+
+class Slots:
+    """The VMs that run now and the queued jobs they were started for.
+
+    A VM takes one of max_concurrent slots until it is gone. The job it was started for is
+    claimed, so that no second VM starts for it, only until its runner takes another job:
+    GitHub gives a runner to any queued job its labels satisfy. The first job then still
+    needs a VM, and the next free slot can serve it.
+    """
+
+    def __init__(self, max_concurrent: int) -> None:
+        self.max_concurrent = max_concurrent
+        self.lock = threading.Lock()
+        self.running = 0
+        self.claimed: set[int] = set()
+        self.retry_after: dict[int, float] = {}
+
+    def has_free(self) -> bool:
+        with self.lock:
+            return self.running < self.max_concurrent
+
+    def skip_ids(self, now: float) -> set[int]:
+        """The jobs not to start a VM for: claimed, or cooling down after a failure."""
+        with self.lock:
+            for cooled in [j for j, until in self.retry_after.items() if until <= now]:
+                del self.retry_after[cooled]
+            return self.claimed | set(self.retry_after)
+
+    def start(self, job_id: int) -> Slot:
+        with self.lock:
+            self.running += 1
+            self.claimed.add(job_id)
+        return Slot(self, job_id)
+
+    def _unclaim(self, slot: Slot) -> None:
+        with self.lock:
+            if slot.claims_job:
+                slot.claims_job = False
+                self.claimed.discard(slot.job_id)
+
+    def _done(self, slot: Slot, ok: bool) -> None:
+        with self.lock:
+            self.running -= 1
+            # A job this VM gave up may be claimed by a later VM by now: leave that claim.
+            if slot.claims_job:
+                slot.claims_job = False
+                self.claimed.discard(slot.job_id)
+                if not ok:
+                    self.retry_after[slot.job_id] = time.monotonic() + RETRY_COOLDOWN_SECONDS
+
+
 def log(msg: str) -> None:
     ts = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())
     print(f"{ts}Z {msg}", flush=True)
@@ -413,8 +478,12 @@ def supervise_runner(
     name: str,
     ssh_proc: subprocess.Popen[Any],
     stop_event: threading.Event,
+    slot: Slot | None = None,
 ) -> str | None:
-    """Waits for the runner to exit. Returns why it had to be stopped, or None."""
+    """Waits for the runner to exit. Returns why it had to be stopped, or None.
+
+    Tells `slot` when the runner took a job other than the one the VM was started for.
+    """
     now = time.monotonic()
     deadline = now + cfg.job_timeout_seconds
     assign_deadline = now + ASSIGN_TIMEOUT_SECONDS
@@ -441,6 +510,9 @@ def supervise_runner(
                     return f"took job {job['id']} of disallowed run {run['id']} (event={run.get('event')})"
                 log(f"{name} took job {job['id']} of run {run['id']} (event={run.get('event')})")
                 verified = True
+                if slot is not None and int(job["id"]) != slot.job_id:
+                    log(f"job {slot.job_id} still waits for a runner")
+                    slot.took_another_job()
             elif now >= assign_deadline:
                 return f"no job confirmed within {ASSIGN_TIMEOUT_SECONDS}s"
         stop_event.wait(2)
@@ -453,7 +525,7 @@ def run_job(
     job: dict[str, Any],
     token: str,
     stop_event: threading.Event,
-    on_done: Any,
+    slot: Slot,
 ) -> None:
     job_id = int(job["id"])
     slug = job_slug(repo.name, job_id)
@@ -527,11 +599,11 @@ def run_job(
         ssh_proc.stdin.write(jit_res["encoded_jit_config"])
         ssh_proc.stdin.close()
 
-        stopped = supervise_runner(cfg, repo, token, name, ssh_proc, stop_event)
+        stopped = supervise_runner(cfg, repo, token, name, ssh_proc, stop_event, slot)
         elapsed = time.monotonic() - started
         if stopped is None:
             ok = True
-            log(f"finished {repo.name} job {job_id} in {elapsed:.1f}s (exit={ssh_proc.returncode})")
+            log(f"finished the runner in {vm_name} in {elapsed:.1f}s (exit={ssh_proc.returncode})")
         else:
             log(f"stopped runner in {vm_name} after {elapsed:.1f}s: {stopped}")
     except Exception as exc:
@@ -553,7 +625,7 @@ def run_job(
         except Exception as exc:
             log(f"error: cleanup of {vm_name} failed: {exc}")
         finally:
-            on_done(job_id, ok)
+            slot.done(ok)
 
 
 def main() -> int:
@@ -563,9 +635,7 @@ def main() -> int:
 
     cfg = load_config(pathlib.Path(sys.argv[1]))
     stop_event = threading.Event()
-    lock = threading.Lock()
-    active_ids: set[int] = set()
-    retry_after: dict[int, float] = {}
+    slots = Slots(cfg.max_concurrent)
     threads: list[threading.Thread] = []
     warned_mount = False
     warned_token = False
@@ -578,12 +648,6 @@ def main() -> int:
 
     signal.signal(signal.SIGTERM, handle_signal)
     signal.signal(signal.SIGINT, handle_signal)
-
-    def mark_done(job_id: int, ok: bool) -> None:
-        with lock:
-            active_ids.discard(job_id)
-            if not ok:
-                retry_after[job_id] = time.monotonic() + RETRY_COOLDOWN_SECONDS
 
     while not stop_event.is_set():
         if not pathlib.Path(cfg.tart_home).is_dir():
@@ -632,27 +696,17 @@ def main() -> int:
             continue
         warned_token = False
 
-        with lock:
-            threads = [t for t in threads if t.is_alive()]
-            has_slot = len(active_ids) < cfg.max_concurrent
-            now = time.monotonic()
-            for cooled in [j for j, until in retry_after.items() if until <= now]:
-                del retry_after[cooled]
-            snapshot = active_ids | set(retry_after)
-
-        if not has_slot:
+        threads = [t for t in threads if t.is_alive()]
+        if not slots.has_free():
             stop_event.wait(cfg.poll_seconds)
             continue
 
-        match = find_matching_job(cfg, token, snapshot)
+        match = find_matching_job(cfg, token, slots.skip_ids(time.monotonic()))
         if match is not None:
             repo, job = match
-            job_id = int(job["id"])
-            with lock:
-                active_ids.add(job_id)
             t = threading.Thread(
                 target=run_job,
-                args=(cfg, repo, job, token, stop_event, mark_done),
+                args=(cfg, repo, job, token, stop_event, slots.start(int(job["id"]))),
                 daemon=False,
             )
             t.start()

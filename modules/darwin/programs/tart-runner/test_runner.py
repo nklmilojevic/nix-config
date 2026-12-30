@@ -1,5 +1,6 @@
 import io
 import re
+import time
 import unittest
 import urllib.error
 from unittest import mock
@@ -210,18 +211,72 @@ class FakeStop:
         return False
 
 
+class SlotsCase(unittest.TestCase):
+    def test_a_vm_holds_a_slot_and_its_job_until_it_is_gone(self):
+        slots = runner.Slots(2)
+        first, second = slots.start(1), slots.start(2)
+        self.assertFalse(slots.has_free())
+        self.assertEqual(slots.skip_ids(0), {1, 2})
+        first.done(True)
+        self.assertTrue(slots.has_free())
+        self.assertEqual(slots.skip_ids(0), {2})
+        second.done(True)
+        self.assertEqual((slots.running, slots.skip_ids(0)), (0, set()))
+
+    def test_a_failed_job_cools_down(self):
+        slots = runner.Slots(1)
+        slots.start(1).done(False)
+        self.assertTrue(slots.has_free())
+        now = time.monotonic()
+        self.assertEqual(slots.skip_ids(now), {1})
+        self.assertEqual(slots.skip_ids(now + runner.RETRY_COOLDOWN_SECONDS + 1), set())
+
+    def test_a_vm_that_gave_up_its_job_leaves_a_later_claim_alone(self):
+        slots = runner.Slots(2)
+        first = slots.start(1)
+        first.took_another_job()
+        self.assertEqual(slots.skip_ids(0), set())
+        # A second VM starts for job 1, then the first VM ends, badly.
+        second = slots.start(1)
+        first.done(False)
+        self.assertEqual((slots.running, slots.skip_ids(time.monotonic())), (1, {1}))
+        second.done(True)
+        self.assertEqual((slots.running, slots.skip_ids(time.monotonic())), (0, set()))
+
+
 class SuperviseRunner(GitHubCase):
-    def supervise(self, polls=5, assign_timeout=600):
+    def supervise(self, polls=5, assign_timeout=600, slot=None):
         with (
             mock.patch.object(runner, "ASSIGN_CHECK_SECONDS", 0),
             mock.patch.object(runner, "ASSIGN_TIMEOUT_SECONDS", assign_timeout),
         ):
-            return runner.supervise_runner(CONFIG, REPO, "token", "ephemeral-x", FakeProcess(polls), FakeStop())
+            return runner.supervise_runner(
+                CONFIG, REPO, "token", "ephemeral-x", FakeProcess(polls), FakeStop(), slot
+            )
 
     def test_runs_to_the_end_on_an_allowed_job(self):
         job = make_job(10, status="in_progress", runner_name="ephemeral-x")
         self.github([(make_run(1, status="in_progress"), [job])])
         self.assertIsNone(self.supervise())
+
+    def test_a_runner_that_took_another_job_frees_the_one_it_was_started_for(self):
+        slots = runner.Slots(2)
+        slot = slots.start(10)
+        other = make_job(11, status="in_progress", runner_name="ephemeral-x")
+        waiting = make_job(10, status="queued")
+        self.github([(make_run(1, status="in_progress"), [other, waiting])])
+        self.assertIsNone(self.supervise(slot=slot))
+        # The VM still runs, and job 10 can get the other slot.
+        self.assertEqual(slots.running, 1)
+        self.assertEqual(slots.skip_ids(0), set())
+
+    def test_a_runner_that_took_its_own_job_keeps_it_claimed(self):
+        slots = runner.Slots(2)
+        slot = slots.start(10)
+        job = make_job(10, status="in_progress", runner_name="ephemeral-x")
+        self.github([(make_run(1, status="in_progress"), [job])])
+        self.assertIsNone(self.supervise(slot=slot))
+        self.assertEqual(slots.skip_ids(0), {10})
 
     def test_stops_a_runner_that_took_a_disallowed_job(self):
         fork = make_run(2, event="pull_request", head="fork/repo", status="in_progress")
