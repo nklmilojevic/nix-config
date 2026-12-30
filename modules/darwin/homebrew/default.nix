@@ -21,16 +21,18 @@
     onActivation.cleanup = "uninstall";
     onActivation.upgrade = true;
 
-    taps = builtins.attrNames config.nix-homebrew.taps;
+    # tart depends on softnet from the same tap. Trust given to a listed formula does not
+    # cover its dependencies, and brew then refuses to load any formula, so trust this tap.
+    taps = map (name: {
+      inherit name;
+      trusted = name == "openai/homebrew-tools";
+    }) (builtins.attrNames config.nix-homebrew.taps);
 
     brews = [
       "defilantech/tap/llmkube"
     ]
     ++ lib.optionals isRemote [
       "llama.cpp"
-      # tart depends on softnet. A listed formula is trusted by name; a dependency from the
-      # same non-official tap is not, and brew then refuses to load any formula.
-      "openai/tools/softnet"
       "openai/tools/tart"
     ];
 
