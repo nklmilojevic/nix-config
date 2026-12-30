@@ -41,6 +41,11 @@ lib.mkIf (hostName == "knossos") {
     allow_events = ["release", "workflow_dispatch", "schedule", "push", "pull_request"]
 
     [[repos]]
+    name = "nklmilojevic/kasetofon"
+    labels = ["self-hosted", "macOS", "ARM64", "home-arm64"]
+    allow_events = ["release", "workflow_dispatch", "push", "pull_request"]
+
+    [[repos]]
     name = "nklmilojevic/sofka"
     labels = ["self-hosted", "macOS", "ARM64", "home-arm64", "knossos-mac"]
     allow_events = ["release", "workflow_dispatch", "push", "pull_request"]
