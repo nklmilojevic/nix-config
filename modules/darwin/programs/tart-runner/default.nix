@@ -31,7 +31,7 @@ lib.mkIf (hostName == "knossos") {
     [[repos]]
     name = "nklmilojevic/katamaran"
     labels = ["self-hosted", "macOS", "ARM64", "home-arm64"]
-    allow_events = ["release", "workflow_dispatch"]
+    allow_events = ["release", "workflow_dispatch", "pull_request"]
 
     [[repos]]
     name = "nklmilojevic/thurm"
