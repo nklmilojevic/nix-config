@@ -5,19 +5,19 @@
   installShellFiles,
 }:
 let
-  version = "18.30.0";
+  version = "18.30.1";
   sources = {
     aarch64-darwin = {
       target = "aarch64-apple-darwin";
-      hash = "sha256-hdCpwEZvx8FD6WFL0BZIeRSJw1yv8jt1KEdDaYBeRIA=";
+      hash = "sha256-tVGqeYJ83mk1/uvDtV1Xqbcdq9Ry8ShoXYBliZ96UIg=";
     };
     x86_64-linux = {
       target = "x86_64-unknown-linux-musl";
-      hash = "sha256-egT3QsBv95qtRp0D8sfRnQLOW1lSzJjPKK7QYz+c1Ws=";
+      hash = "sha256-GGIDZlWzqm02CJoAeXJlSgcDNUYDan6aP48uq/m2/Og=";
     };
     aarch64-linux = {
       target = "aarch64-unknown-linux-musl";
-      hash = "sha256-9ZSUsD1+0j02wgAM2Mu4J3B/Rxc3xStyicSg5KwldFc=";
+      hash = "sha256-sgnIgC4YdTfAYkF7TGxrfdeli5VC5gWDU3nfaHtMRgA=";
     };
   };
   source =

@@ -4,11 +4,11 @@
   fetchurl,
 }:
 let
-  version = "0.8.10.dev1";
+  version = "0.8.10.dev2";
   sources = {
     aarch64-darwin = {
       target = "cp313-cp313-macosx_15_0_universal2";
-      hash = "sha256-7De1Q0MahwL4SmJsH0dbE4yeMDALESy2o16TQJgdTw4=";
+      hash = "sha256-035YzF4WecOQOEm8yIv65nPvRrY0K1ZXi5r6tSjRc+c=";
     };
   };
   source =
