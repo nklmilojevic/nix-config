@@ -293,11 +293,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798625128,
-        "narHash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI=",
+        "lastModified": 1798734104,
+        "narHash": "sha256-EBfOTNraBMMW7TN1BMB571D4r5aC3E7eRLOfl+CaSck=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
+        "rev": "74d075d0d6b249101f52b7c9c2ad9f3967442931",
         "type": "github"
       },
       "original": {
@@ -325,11 +325,11 @@
     "homebrew-katamaran": {
       "flake": false,
       "locked": {
-        "lastModified": 1798611950,
-        "narHash": "sha256-u8fFVYv9oBBwgeMlAtbMwqapmpbGwFFdBdNBAZAnuT0=",
+        "lastModified": 1798746632,
+        "narHash": "sha256-qW6CrhTQVQlqiPjaUbJdtImcUmORwSWApDjMN1T1qKQ=",
         "owner": "nklmilojevic",
         "repo": "homebrew-katamaran",
-        "rev": "193e72c50f481f6049a23e995031ed4b9b61a834",
+        "rev": "ce5804fe5ad3598350a0e08138e4e7d9a017de9b",
         "type": "github"
       },
       "original": {
@@ -341,11 +341,11 @@
     "homebrew-llmkube": {
       "flake": false,
       "locked": {
-        "lastModified": 1798683762,
-        "narHash": "sha256-e+YyzppQsDlxQXSBRXLmBsl2Fnz5f9QdGJnLg4W8NmQ=",
+        "lastModified": 1798748394,
+        "narHash": "sha256-+4LDLt6VBahVjU758XBO76PwIw4ypJ4CdFzBvLLp3LQ=",
         "owner": "defilantech",
         "repo": "homebrew-tap",
-        "rev": "e44a4eacf87fbe938a6bf1b37f56e68773b8e964",
+        "rev": "7bfe2b52592ba6773e7d5b15852559e6c4a139d2",
         "type": "github"
       },
       "original": {
@@ -502,11 +502,11 @@
     },
     "nixpkgs-stable": {
       "locked": {
-        "lastModified": 1798677900,
-        "narHash": "sha256-ZypKKkhAu7baIZ5o74PaVMWo25SY5wH+vUk/5+SV0OA=",
+        "lastModified": 1798703951,
+        "narHash": "sha256-nQAwnpTmcUIDa69zhFZA75nCjxIBDa08l4Eq1ZQAhQ0=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "31786dce66644a72a8559fcc6e6e208fd34a9027",
+        "rev": "32495c760d5d963a175b0048d9447612acc3574f",
         "type": "github"
       },
       "original": {
@@ -548,11 +548,11 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1798613536,
-        "narHash": "sha256-rI7bDbY2rfK1YowuoHYtnbwXe7WD2nwa+HBCUgoArbw=",
+        "lastModified": 1798699736,
+        "narHash": "sha256-xQAWkXG5n1Reh5VymMyQsbUHhemRqeKTVYo7jw7jr1o=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "c844c734907996d0ba3628f9b4815934b41e6248",
+        "rev": "2996381a2e5e795cb45c4fa0d24255d4684a71f1",
         "type": "github"
       },
       "original": {
@@ -607,11 +607,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798411983,
-        "narHash": "sha256-qMXFxywZDhAMCWvAUlWzzFW3aIQMqjiinYSHq26nPuE=",
+        "lastModified": 1798776755,
+        "narHash": "sha256-t6fXt3zPYXNYj22dbZtb+zk4C3eXmMRJwht8m7tDcQ8=",
         "owner": "nix-community",
         "repo": "nixvim",
-        "rev": "12e8f8b1de16e641ba308d9f8988bb36e30c6451",
+        "rev": "e4e6492a04a0325f05d25fd19535a46d36899225",
         "type": "github"
       },
       "original": {
@@ -654,11 +654,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798621785,
-        "narHash": "sha256-1jZdLsenuY5nvU7+WCqmy65/XgqZNudenUdmkUj7R/0=",
+        "lastModified": 1798708126,
+        "narHash": "sha256-sT3h7y+LNJZb9RojEr6/eHUKUxtVo3RShpQ3IQosz60=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "dc0ed2f6afc305ab037ef68366c83e51af2ad3bf",
+        "rev": "a1f0647af3cee99ebb5588c72b326ec46437bd9f",
         "type": "github"
       },
       "original": {
@@ -736,11 +736,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798675793,
-        "narHash": "sha256-zQflqOpEagJmUCAXKaeysFL5j6GkVJDgWMMuXx0pSeA=",
+        "lastModified": 1798802864,
+        "narHash": "sha256-4b5Qu7z9rF/RJwcxjKwd7JlmbMlRDcsQAxE1wnGJfmk=",
         "owner": "nklmilojevic",
         "repo": "thurm",
-        "rev": "aefde1c79341d0aba0e0673f76bce8b4775edbc0",
+        "rev": "c7b3fbb6908158abf4340b1d1907652f33206dc9",
         "type": "github"
       },
       "original": {

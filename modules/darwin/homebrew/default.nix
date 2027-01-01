@@ -1,5 +1,6 @@
 {
   config,
+  hostName,
   isRemote,
   lib,
   ...
@@ -123,6 +124,9 @@
     # Remote hosts run nix-darwin's boot-time `services.tailscale` daemon instead of the MAS app.
     // lib.optionalAttrs (!isRemote) {
       "Tailscale" = 1475387142;
+    }
+    // lib.optionalAttrs (hostName == "daedalus") {
+      "Screens 5" = 1663047912;
     };
   };
 }
