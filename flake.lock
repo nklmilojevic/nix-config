@@ -620,6 +620,29 @@
         "type": "github"
       }
     },
+    "pastry": {
+      "inputs": {
+        "flake-utils": [
+          "flake-utils"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798827705,
+        "narHash": "sha256-tq2s5Qj/qrDkp9Sauxu3f4y+kLg8Dm06QHmxaUmbYjE=",
+        "owner": "nklmilojevic",
+        "repo": "pastry",
+        "rev": "6e2a34d7094feaabe372fb541d046bb8de7d8f32",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nklmilojevic",
+        "repo": "pastry",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "catppuccin": "catppuccin",
@@ -639,6 +662,7 @@
         "nixpkgs": "nixpkgs_4",
         "nixpkgs-stable": "nixpkgs-stable",
         "nixvim": "nixvim",
+        "pastry": "pastry",
         "sefko": "sefko",
         "sofka": "sofka",
         "systems": "systems",

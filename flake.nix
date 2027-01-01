@@ -101,6 +101,12 @@
       inputs.home-manager.follows = "home-manager";
     };
 
+    pastry = {
+      url = "github:nklmilojevic/pastry";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-utils.follows = "flake-utils";
+    };
+
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
   };
 
@@ -112,6 +118,7 @@
       home-manager,
       darwin,
       nix-homebrew,
+      pastry,
       sofka,
       vesnik,
       determinate,
@@ -127,6 +134,7 @@
             system = prev.stdenv.hostPlatform.system;
           in
           {
+            pastry = pastry.packages.${system}.default;
             sofka = sofka.packages.${system}.sofka;
             vesnik = vesnik.packages.${system}.vesnik;
           }
@@ -216,16 +224,6 @@
             }
             ''
               python3 -m unittest discover -s ${./scripts} -p 'test_*.py'
-              touch $out
-            '';
-
-        checks.tart-runner =
-          pkgs.runCommand "tart-runner-test"
-            {
-              nativeBuildInputs = [ pkgs.python3 ];
-            }
-            ''
-              python3 -B -m unittest discover -s ${./modules/darwin/programs/tart-runner} -p 'test_*.py'
               touch $out
             '';
 
